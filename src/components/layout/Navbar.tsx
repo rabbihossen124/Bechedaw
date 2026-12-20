@@ -101,7 +101,6 @@ export function Navbar() {
       setMobileOpen(false);
       toast.success('Logged out successfully');
       router.push('/');
-      router.refresh();
     } catch {
       toast.error('Failed to log out. Please try again.');
     }
@@ -179,7 +178,7 @@ export function Navbar() {
               </button>
             </form>
 
-            {isPending ? (
+            {isPending && !user ? (
               <div className="h-8 w-20 animate-pulse bg-surface-gray" />
             ) : user ? (
               <div className="flex items-center gap-3">

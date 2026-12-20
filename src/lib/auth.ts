@@ -26,6 +26,12 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || 'dev-fallback-secret-change-in-env',
   baseURL,
   trustedOrigins: ['http://localhost:3000', baseURL].filter(Boolean),
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 60,
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
