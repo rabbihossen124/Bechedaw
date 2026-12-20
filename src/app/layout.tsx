@@ -3,6 +3,7 @@ import { config } from '@fortawesome/fontawesome-svg-core';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import { Toaster } from 'sonner';
+import { Navbar } from '@/components/layout/Navbar';
 import './globals.css';
 
 config.autoAddCss = false;
@@ -26,8 +27,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={poppins.variable}>
-      <body className="min-h-screen bg-surface font-sans text-ink antialiased">
-        {children}
+      <body className="flex min-h-screen flex-col bg-surface font-sans text-ink antialiased">
+        <Navbar />
+        <main className="flex-1">{children}</main>
         <Toaster
           position="top-right"
           toastOptions={{
