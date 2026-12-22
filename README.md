@@ -20,10 +20,7 @@ Bechedaw.com enables community members to safely buy and sell pre-owned items wi
 - **Bechedaw Assistant (AI):** Floating shopping guide powered by Google Gemini using safe public listing/category context with clickable listing recommendations.
 
 ## Test Credentials
-Fill in active demo credentials before final submission (keep real passwords out of public git commits):
-- **Admin:** `<admin-email>` / `<admin-password>`
-- **Seller:** `<seller-email>` / `<seller-password>`
-- **Buyer:** `<buyer-email>` / `<buyer-password>`
+Demo credentials for **Admin**, **Seller**, and **Buyer** accounts are intentionally omitted from this public repository for security and shared privately with evaluators upon submission.
 
 ## Environment Variables (`.env.local`)
 Configure these values locally and in Vercel (never commit `.env.local`):
