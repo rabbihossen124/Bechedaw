@@ -3,8 +3,7 @@ import { config } from '@fortawesome/fontawesome-svg-core';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import { Toaster } from 'sonner';
-import { Footer } from '@/components/layout/Footer';
-import { Navbar } from '@/components/layout/Navbar';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import './globals.css';
 
 config.autoAddCss = false;
@@ -28,10 +27,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={poppins.variable}>
-      <body className="flex min-h-screen flex-col bg-surface font-sans text-ink antialiased">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="min-h-screen bg-surface font-sans text-ink antialiased">
+        <SiteChrome>{children}</SiteChrome>
         <Toaster
           position="top-right"
           toastOptions={{
