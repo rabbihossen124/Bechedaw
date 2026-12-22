@@ -253,7 +253,7 @@ function CreateListingContent() {
                 htmlFor="listing-price"
                 className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
               >
-                Price (USD)
+                Price (BDT / ৳)
               </label>
               <input
                 id="listing-price"
