@@ -6,7 +6,6 @@ import {
   faEye,
   faMagnifyingGlass,
   faSpinner,
-  faStore,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -38,7 +37,7 @@ export default function AdminUsersPage() {
   const [detailsLoading, setDetailsLoading] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<{
-    type: 'ban' | 'unban' | 'promote';
+    type: 'ban' | 'unban';
     user: IUser;
   } | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -89,21 +88,13 @@ export default function AdminUsersPage() {
     if (!confirmAction) return;
     setActionLoading(true);
     try {
-      if (confirmAction.type === 'promote') {
-        await apiRequest(`/users/${confirmAction.user.id}/promote`, {
-          method: 'PATCH',
-          requireAuth: true,
-        });
-        toast.success(`${confirmAction.user.name} promoted to approved seller.`);
-      } else {
-        const isBanned = confirmAction.type === 'ban';
-        await apiRequest(`/users/${confirmAction.user.id}/ban`, {
-          method: 'PATCH',
-          requireAuth: true,
-          body: JSON.stringify({ isBanned }),
-        });
-        toast.success(isBanned ? 'User has been banned.' : 'User has been unbanned.');
-      }
+      const isBanned = confirmAction.type === 'ban';
+      await apiRequest(`/users/${confirmAction.user.id}/ban`, {
+        method: 'PATCH',
+        requireAuth: true,
+        body: JSON.stringify({ isBanned }),
+      });
+      toast.success(isBanned ? 'User has been banned.' : 'User has been unbanned.');
       setConfirmAction(null);
       await loadUsers();
     } catch (err) {
@@ -117,7 +108,7 @@ export default function AdminUsersPage() {
     <DashboardShell
       role="admin"
       title="Manage Users"
-      subtitle="Search buyer accounts, view order history, ban/unban, or promote to seller"
+      subtitle="Search buyer accounts, view order history, and ban or unban users"
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border border-border bg-surface p-4">
         <form onSubmit={handleSearch} className="flex w-full max-w-md border border-border focus-within:border-brand">
@@ -187,14 +178,6 @@ export default function AdminUsersPage() {
                         >
                           <FontAwesomeIcon icon={faEye} className="h-3 w-3" />
                           View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmAction({ type: 'promote', user })}
-                          className="inline-flex items-center gap-1 border border-brand/30 bg-brand-soft px-2.5 py-1.5 text-[11px] font-medium text-brand hover:bg-brand hover:text-white"
-                        >
-                          <FontAwesomeIcon icon={faStore} className="h-3 w-3" />
-                          Promote
                         </button>
                         <button
                           type="button"
@@ -328,25 +311,9 @@ export default function AdminUsersPage() {
       <ConfirmDialog
         open={Boolean(confirmAction)}
         loading={actionLoading}
-        title={
-          confirmAction?.type === 'promote'
-            ? 'Promote User to Seller'
-            : confirmAction?.type === 'ban'
-              ? 'Ban User Account'
-              : 'Unban User Account'
-        }
-        description={
-          confirmAction?.type === 'promote'
-            ? `Promote ${confirmAction.user.name} to an approved seller?`
-            : `Are you sure you want to ${confirmAction?.type} ${confirmAction?.user.name}?`
-        }
-        confirmLabel={
-          confirmAction?.type === 'promote'
-            ? 'Promote'
-            : confirmAction?.type === 'ban'
-              ? 'Ban User'
-              : 'Unban User'
-        }
+        title={confirmAction?.type === 'ban' ? 'Ban User Account' : 'Unban User Account'}
+        description={`Are you sure you want to ${confirmAction?.type} ${confirmAction?.user.name}?`}
+        confirmLabel={confirmAction?.type === 'ban' ? 'Ban User' : 'Unban User'}
         onConfirm={handleConfirmAction}
         onCancel={() => setConfirmAction(null)}
       />

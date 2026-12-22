@@ -4,23 +4,20 @@ import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 import {
   faEye,
   faEyeSlash,
-  faFileImage,
   faShieldHalved,
   faSpinner,
   faStore,
-  faTrash,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { PageBanner } from '@/components/ui/PageBanner';
 import { apiRequest } from '@/lib/api';
 import { signIn, signUp } from '@/lib/auth-client';
-import { uploadImageToImgBB } from '@/lib/uploadImage';
 import { cn } from '@/lib/utils';
 
 type RegisterIntent = 'user' | 'seller';
@@ -40,51 +37,10 @@ export default function RegisterPage() {
   const [address, setAddress] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [businessDescription, setBusinessDescription] = useState('');
-  const [docFile, setDocFile] = useState<File | null>(null);
-  const [docPreview, setDocPreview] = useState('');
-  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-
-  useEffect(() => {
-    return () => {
-      if (docPreview) {
-        URL.revokeObjectURL(docPreview);
-      }
-    };
-  }, [docPreview]);
-
-  function handleDocChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file of your NID or verification document.');
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Document image must be 5 MB or smaller.');
-      return;
-    }
-
-    if (docPreview) {
-      URL.revokeObjectURL(docPreview);
-    }
-
-    setDocFile(file);
-    setDocPreview(URL.createObjectURL(file));
-  }
-
-  function handleRemoveDoc() {
-    if (docPreview) {
-      URL.revokeObjectURL(docPreview);
-    }
-    setDocFile(null);
-    setDocPreview('');
-  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -129,26 +85,10 @@ export default function RegisterPage() {
         setErrorMsg('Business description must be at least 10 characters.');
         return;
       }
-      if (!docFile) {
-        setErrorMsg(
-          'Please upload a clear photo of your NID or verification document to prevent scams.',
-        );
-        return;
-      }
     }
 
     setIsSubmitting(true);
     try {
-      let uploadedDocUrl = '';
-      if (role === 'seller' && docFile) {
-        setIsUploadingDoc(true);
-        try {
-          uploadedDocUrl = await uploadImageToImgBB(docFile);
-        } finally {
-          setIsUploadingDoc(false);
-        }
-      }
-
       const payload = {
         name: trimmedName,
         email: trimmedEmail,
@@ -183,16 +123,15 @@ export default function RegisterPage() {
             body: JSON.stringify({
               businessName: trimmedBusinessName,
               businessDescription: trimmedBusinessDesc,
-              nidOrDocument: uploadedDocUrl,
             }),
           });
           toast.success(
-            'Seller account & verification submitted! Waiting for admin approval.',
+            'Seller account submitted! Waiting for admin approval.',
           );
           router.push('/dashboard/seller');
         } catch {
           toast.warning(
-            'Account created, but verification submission needs retry. Please submit your document.',
+            'Account created, but seller application needs retry. Please submit it from Become a Seller.',
           );
           router.push('/become-seller');
         }
@@ -240,7 +179,7 @@ export default function RegisterPage() {
           <div className="mb-7 text-center">
             <h2 className="text-xl font-medium text-ink">Join Bechedaw.com</h2>
             <p className="mt-1.5 text-sm text-muted">
-              Choose whether you want to buy or register as a verified seller.
+              Choose whether you want to buy or register as a seller.
             </p>
           </div>
 
@@ -296,14 +235,13 @@ export default function RegisterPage() {
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand"
                   />
                   <p>
-                    To keep buyers safe from scams, seller accounts require valid business details
-                    and NID/document verification. You can list items once an admin approves your
-                    application.
+                    Seller accounts require business details and stay pending until an admin
+                    approves your account before you can list items.
                   </p>
                 </div>
               ) : (
                 <p className="mt-2 text-xs text-muted">
-                  Buyers can apply to become a verified seller anytime later from their dashboard.
+                  Buyers can apply to become a seller anytime later from their dashboard.
                 </p>
               )}
             </div>
@@ -408,7 +346,7 @@ export default function RegisterPage() {
             {role === 'seller' && (
               <div className="space-y-4 border-t border-border pt-5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-brand">
-                  Seller Verification Details
+                  Business Details
                 </h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -465,53 +403,6 @@ export default function RegisterPage() {
                     className="w-full rounded-[2px] border border-border bg-surface p-3.5 text-sm text-ink outline-none transition-colors focus:border-brand"
                   />
                 </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-ink">
-                    NID / Verification Document Photo
-                  </label>
-                  <div className="flex flex-col gap-4 border border-dashed border-border-dark bg-surface-gray/50 p-4 sm:flex-row sm:items-center">
-                    {docPreview ? (
-                      <img
-                        src={docPreview}
-                        alt="Verification document preview"
-                        className="h-24 w-36 shrink-0 border border-border object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-24 w-36 shrink-0 items-center justify-center border border-border bg-surface text-muted">
-                        <FontAwesomeIcon icon={faFileImage} className="h-6 w-6" />
-                      </div>
-                    )}
-
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-border-dark bg-surface px-4 py-2 text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:border-brand hover:text-brand">
-                          <FontAwesomeIcon icon={faFileImage} className="h-3.5 w-3.5" />
-                          {docPreview ? 'Change Document' : 'Upload from Device'}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleDocChange}
-                            className="sr-only"
-                          />
-                        </label>
-                        {docPreview && (
-                          <button
-                            type="button"
-                            onClick={handleRemoveDoc}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium uppercase tracking-wider text-muted transition-colors hover:text-red-600"
-                          >
-                            <FontAwesomeIcon icon={faTrash} className="h-3 w-3" />
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted">
-                        Clear photo of your NID, trade license, or student/business ID (max 5 MB).
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
 
@@ -521,16 +412,14 @@ export default function RegisterPage() {
               disabled={isSubmitting || isGoogleLoading}
               className="w-full"
             >
-              {(isSubmitting || isUploadingDoc) && (
+              {isSubmitting && (
                 <FontAwesomeIcon icon={faSpinner} className="h-3.5 w-3.5 animate-spin" />
               )}
-              {isUploadingDoc
-                ? 'Uploading document...'
-                : isSubmitting
-                  ? 'Creating account...'
-                  : role === 'seller'
-                    ? 'Submit Seller Registration'
-                    : 'Create Buyer Account'}
+              {isSubmitting
+                ? 'Creating account...'
+                : role === 'seller'
+                  ? 'Submit Seller Registration'
+                  : 'Create Buyer Account'}
             </Button>
           </form>
 
@@ -570,7 +459,7 @@ export default function RegisterPage() {
               >
                 Buyer
               </button>{' '}
-              first, then apply for seller verification from your dashboard.
+              first, then apply to become a seller from your dashboard.
             </p>
           )}
 

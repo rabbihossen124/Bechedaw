@@ -3,16 +3,14 @@
 import {
   faCheckCircle,
   faClock,
-  faFileImage,
   faShieldHalved,
   faSpinner,
   faStore,
-  faTrash,
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import type { SessionUser } from '@/components/auth/ProtectedRoute';
 import { Button } from '@/components/ui/Button';
@@ -20,7 +18,6 @@ import { PageBanner } from '@/components/ui/PageBanner';
 import { apiRequest } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 import { formatDate } from '@/lib/format';
-import { uploadImageToImgBB } from '@/lib/uploadImage';
 import type { ISellerApplication, SellerStatus, UserRole } from '@/types';
 
 interface ApplicationStatusResponse {
@@ -38,9 +35,6 @@ export default function BecomeSellerPage() {
 
   const [businessName, setBusinessName] = useState('');
   const [businessDescription, setBusinessDescription] = useState('');
-  const [docFile, setDocFile] = useState<File | null>(null);
-  const [docPreview, setDocPreview] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -68,44 +62,6 @@ export default function BecomeSellerPage() {
     }
   }, [sessionPending, user, loadApplicationStatus]);
 
-  useEffect(() => {
-    return () => {
-      if (docPreview) {
-        URL.revokeObjectURL(docPreview);
-      }
-    };
-  }, [docPreview]);
-
-  function handleDocChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file of your NID or verification document.');
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Document image must be 5 MB or smaller.');
-      return;
-    }
-
-    if (docPreview) {
-      URL.revokeObjectURL(docPreview);
-    }
-
-    setDocFile(file);
-    setDocPreview(URL.createObjectURL(file));
-  }
-
-  function handleRemoveDoc() {
-    if (docPreview) {
-      URL.revokeObjectURL(docPreview);
-    }
-    setDocFile(null);
-    setDocPreview('');
-  }
-
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setErrorMsg('');
@@ -121,35 +77,21 @@ export default function BecomeSellerPage() {
       setErrorMsg('Business description must be at least 10 characters.');
       return;
     }
-    if (!docFile) {
-      setErrorMsg('Please upload a clear photo of your NID or verification document.');
-      return;
-    }
 
     setIsSubmitting(true);
     try {
-      setIsUploading(true);
-      let uploadedUrl = '';
-      try {
-        uploadedUrl = await uploadImageToImgBB(docFile);
-      } finally {
-        setIsUploading(false);
-      }
-
       await apiRequest<ISellerApplication>('/seller-applications', {
         method: 'POST',
         requireAuth: true,
         body: JSON.stringify({
           businessName: trimmedName,
           businessDescription: trimmedDesc,
-          nidOrDocument: uploadedUrl,
         }),
       });
 
       toast.success('Seller application submitted for admin review!');
       setBusinessName('');
       setBusinessDescription('');
-      handleRemoveDoc();
       await loadApplicationStatus();
     } catch (err) {
       const message =
@@ -296,17 +238,16 @@ export default function BecomeSellerPage() {
                   className="mt-0.5 h-4 w-4 shrink-0"
                 />
                 <p>
-                  Your previous seller application was rejected. Please review your details and
-                  submit an updated application with a clear verification document.
+                  Your previous seller application was rejected. Please review your business details
+                  and submit an updated application.
                 </p>
               </div>
             )}
 
             <div className="mb-6">
-              <h2 className="text-xl font-medium text-ink">Seller Verification Form</h2>
+              <h2 className="text-xl font-medium text-ink">Seller Application Form</h2>
               <p className="mt-1 text-sm text-muted">
-                Provide your business details and upload a clear photo of your NID or verification
-                document.
+                Provide your business details to apply as a seller on Bechedaw.com.
               </p>
             </div>
 
@@ -353,62 +294,11 @@ export default function BecomeSellerPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-ink">
-                  NID / Verification Document Photo
-                </label>
-                <div className="flex flex-col gap-4 border border-dashed border-border-dark bg-surface-gray/50 p-4 sm:flex-row sm:items-center">
-                  {docPreview ? (
-                    <img
-                      src={docPreview}
-                      alt="Verification document preview"
-                      className="h-24 w-36 shrink-0 border border-border object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-24 w-36 shrink-0 items-center justify-center border border-border bg-surface text-muted">
-                      <FontAwesomeIcon icon={faFileImage} className="h-6 w-6" />
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-border-dark bg-surface px-4 py-2 text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:border-brand hover:text-brand">
-                        <FontAwesomeIcon icon={faFileImage} className="h-3.5 w-3.5" />
-                        {docPreview ? 'Change Document' : 'Upload from Device'}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleDocChange}
-                          className="sr-only"
-                        />
-                      </label>
-                      {docPreview && (
-                        <button
-                          type="button"
-                          onClick={handleRemoveDoc}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium uppercase tracking-wider text-muted transition-colors hover:text-red-600"
-                        >
-                          <FontAwesomeIcon icon={faTrash} className="h-3 w-3" />
-                          Remove
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted">
-                      JPG, PNG or WebP from your PC or phone gallery (max 5 MB).
-                    </p>
-                  </div>
-                </div>
-              </div>
-
               <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-                {(isSubmitting || isUploading) && (
+                {isSubmitting && (
                   <FontAwesomeIcon icon={faSpinner} className="h-3.5 w-3.5 animate-spin" />
                 )}
-                {isUploading
-                  ? 'Uploading document...'
-                  : isSubmitting
-                    ? 'Submitting...'
-                    : 'Submit Application'}
+                {isSubmitting ? 'Submitting...' : 'Submit Application'}
               </Button>
             </form>
           </div>
