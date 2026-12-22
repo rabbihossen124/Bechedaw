@@ -154,6 +154,7 @@ export default function AdminUsersPage() {
               <thead className="border-b border-border bg-surface-gray/70 text-[11px] uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-4 py-3">User</th>
+                  <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Phone</th>
                   <th className="px-4 py-3">Joined</th>
                   <th className="px-4 py-3">Status</th>
@@ -166,6 +167,11 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3">
                       <p className="font-medium text-ink">{user.name}</p>
                       <p className="text-muted">{user.email}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex items-center rounded-[2px] border border-brand/25 bg-brand-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-brand">
+                        Buyer
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-muted">{user.phone || '—'}</td>
                     <td className="px-4 py-3 text-muted">{formatDate(user.createdAt)}</td>
