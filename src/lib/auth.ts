@@ -16,7 +16,25 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 const db = client.db(dbName);
-const baseURL = process.env.BETTER_AUTH_URL || 'http://localhost:3000';
+
+const normalizeOrigin = (value?: string): string =>
+  value ? value.trim().replace(/\/+$/, '') : '';
+
+const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
+const baseURL = normalizeOrigin(
+  process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || vercelOrigin || 'http://localhost:3000',
+);
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      'http://localhost:3000',
+      'https://bechedawcom.vercel.app',
+      normalizeOrigin(process.env.BETTER_AUTH_URL),
+      normalizeOrigin(process.env.NEXT_PUBLIC_APP_URL),
+      normalizeOrigin(vercelOrigin),
+    ].filter(Boolean),
+  ),
+);
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
@@ -25,7 +43,7 @@ export const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET || 'dev-fallback-secret-change-in-env',
   baseURL,
-  trustedOrigins: ['http://localhost:3000', baseURL].filter(Boolean),
+  trustedOrigins,
   session: {
     cookieCache: {
       enabled: true,
