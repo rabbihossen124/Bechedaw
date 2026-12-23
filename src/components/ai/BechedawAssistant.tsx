@@ -247,15 +247,15 @@ export function BechedawAssistant() {
         />
       )}
 
-      <div className="fixed bottom-5 right-5 z-40 print:hidden">
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 print:hidden sm:bottom-5 sm:right-5">
         {open && (
           <section
             aria-label="Bechedaw Assistant chat"
             className={cn(
-              'mb-3 flex flex-col border border-border-dark bg-surface shadow-2xl transition-all duration-300',
+              'fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex flex-col border border-border-dark bg-surface shadow-2xl transition-all duration-300 sm:static sm:inset-auto sm:mb-3',
               expanded
-                ? 'h-[78vh] w-[calc(100vw-2.5rem)] max-w-[680px]'
-                : 'h-[500px] max-h-[75vh] w-[calc(100vw-2.5rem)] max-w-[370px]',
+                ? 'h-[72dvh] sm:h-[78dvh] sm:w-[min(680px,calc(100vw-2.5rem))]'
+                : 'h-[min(480px,68dvh)] sm:h-[min(500px,75dvh)] sm:w-[370px]',
             )}
           >
             <header className="flex items-center justify-between gap-2 border-b border-border bg-ink px-3.5 py-2.5 text-white">
@@ -451,16 +451,13 @@ export function BechedawAssistant() {
           type="button"
           onClick={handleLauncherClick}
           aria-label={open ? 'Close Bechedaw Assistant' : 'Open Bechedaw Assistant'}
-          className="ml-auto flex items-center gap-2.5 rounded-full border-2 border-brand bg-ink py-1 pl-1 pr-4 text-xs font-medium uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.03]"
+          className="ml-auto flex items-center gap-2 rounded-full border-2 border-brand bg-ink p-0.5 text-xs font-medium uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.03] sm:py-1 sm:pl-1 sm:pr-4"
         >
-          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-            {!open && (
-              <span className="absolute inset-0 animate-ping rounded-full bg-brand/35" />
-            )}
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full">
             <img
               src={AVATAR_SRC}
               alt="Assistant"
-              className="relative h-11 w-11 rounded-full object-cover object-top ring-1 ring-white/40"
+              className="relative h-full w-full rounded-full object-cover object-top"
             />
           </span>
           <span className="hidden sm:inline">{open ? 'Close' : 'Assistant'}</span>

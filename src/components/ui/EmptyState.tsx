@@ -19,7 +19,7 @@ export function EmptyState({
   actionHref,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center border border-border bg-surface-gray/50 px-6 py-16 text-center">
+    <div className="mx-auto flex w-full flex-col items-center justify-center border border-border bg-surface-gray/50 px-5 py-12 text-center sm:px-6 sm:py-16">
       <div className="mb-4 flex h-12 w-12 items-center justify-center border border-border bg-surface text-muted">
         <FontAwesomeIcon icon={icon} className="h-5 w-5" />
       </div>

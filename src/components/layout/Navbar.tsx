@@ -111,8 +111,10 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full bg-surface">
       <div className="bg-brand text-white">
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-[12px] sm:px-6 lg:px-8">
-          <p className="truncate font-normal tracking-wide">{SITE_CONFIG.announcement}</p>
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-center px-4 text-[11px] sm:justify-between sm:px-6 sm:text-[12px] lg:px-8">
+          <p className="truncate text-center font-normal tracking-wide sm:text-left">
+            {SITE_CONFIG.announcement}
+          </p>
           <div className="hidden items-center gap-5 sm:flex">
             <Link
               href={role === 'seller' ? '/dashboard/seller' : '/become-seller'}

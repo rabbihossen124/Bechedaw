@@ -6,34 +6,34 @@ import Link from 'next/link';
 export function HeroSection() {
   return (
     <section className="relative overflow-hidden border-b border-border bg-surface-sand">
-      <div className="mx-auto grid min-h-[460px] max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-12 md:py-16 lg:min-h-[540px] lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 md:grid-cols-12 md:gap-6 md:py-16 lg:min-h-[540px] lg:gap-10 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="relative z-10 md:col-span-6 lg:col-span-5"
+          className="relative z-10 text-center md:col-span-6 md:text-left lg:col-span-5"
         >
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-brand">
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand sm:text-xs">
             Verified Community Marketplace
           </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[44px]">
+          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl md:text-[34px] lg:text-[44px]">
             Quality Pre-Owned Finds, Trusted Locally.
           </h1>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted sm:text-[15px]">
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted md:mx-0 sm:text-[15px]">
             Buy and sell second-hand electronics, furniture, vehicles, books, and everyday
             essentials in one moderated marketplace with verified sellers and secure online
             payments.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
             <Link
               href="/become-seller"
-              className="inline-flex items-center justify-center rounded-[2px] bg-brand px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-brand-hover"
+              className="inline-flex w-full items-center justify-center rounded-[2px] bg-brand px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-brand-hover sm:w-auto"
             >
               Start Selling
             </Link>
             <Link
               href="/listings"
-              className="inline-flex items-center justify-center rounded-[2px] border border-ink bg-transparent px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
+              className="inline-flex w-full items-center justify-center rounded-[2px] border border-ink bg-transparent px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white sm:w-auto"
             >
               Explore Listings
             </Link>

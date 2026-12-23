@@ -11,11 +11,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const isDashboard = pathname?.startsWith('/dashboard');
 
   if (isDashboard) {
-    return <main className="min-h-screen bg-surface-gray/40">{children}</main>;
+    return <main className="min-h-screen overflow-x-clip bg-surface-gray/40">{children}</main>;
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />

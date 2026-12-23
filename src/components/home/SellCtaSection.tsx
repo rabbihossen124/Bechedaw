@@ -23,7 +23,7 @@ export function SellCtaSection() {
           Apply for a verified seller account, post your approved listings for free, and receive
           secure payments through Stripe.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <div className="mt-8 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center sm:gap-3.5">
           <Link
             href="/become-seller"
             className="inline-flex items-center justify-center rounded-[2px] bg-brand px-8 py-3.5 text-xs font-medium uppercase tracking-widest text-white transition-colors hover:bg-brand-hover"

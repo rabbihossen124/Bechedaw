@@ -270,11 +270,11 @@ export function AssistantIntroOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="Bechedaw Assistant intro animation"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060913]/96 px-4 text-white backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-[#060913]/96 px-4 text-white backdrop-blur-sm"
     >
-      <div className="absolute right-4 top-4 flex flex-wrap items-center justify-end gap-2 sm:right-6 sm:top-6">
-        <div className="flex items-center gap-1 rounded-[2px] border border-white/15 bg-white/5 px-2 py-1 text-[10px] uppercase tracking-wider text-white/75">
-          <span className="mr-1 hidden sm:inline">Skip for:</span>
+      <div className="absolute inset-x-4 top-4 flex flex-wrap items-center justify-between gap-2 sm:inset-x-auto sm:right-6 sm:top-6 sm:justify-end">
+        <div className="order-2 flex w-full items-center justify-center gap-1 rounded-[2px] border border-white/15 bg-white/5 px-2 py-1 text-[10px] uppercase tracking-wider text-white/75 sm:order-1 sm:w-auto">
+          <span className="mr-1">Skip for:</span>
           <button
             type="button"
             onClick={() => onSkipForDays(1)}
@@ -303,7 +303,7 @@ export function AssistantIntroOverlay({
         <button
           type="button"
           onClick={finishNow}
-          className="inline-flex items-center gap-1.5 rounded-[2px] bg-brand px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-hover"
+          className="order-1 ml-auto inline-flex items-center gap-1.5 rounded-[2px] bg-brand px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-hover sm:order-2 sm:ml-0"
         >
           <FontAwesomeIcon icon={faForwardStep} className="h-3 w-3" />
           Skip
