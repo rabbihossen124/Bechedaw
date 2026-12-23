@@ -39,6 +39,7 @@ function EditListingContent() {
   const [mainCategoryId, setMainCategoryId] = useState('');
   const [subcategoryId, setSubcategoryId] = useState('');
   const [price, setPrice] = useState('');
+  const [stock, setStock] = useState('1');
   const [condition, setCondition] = useState<ListingCondition>('like-new');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
@@ -82,6 +83,7 @@ function EditListingContent() {
           setSubcategoryId('');
         }
         setPrice(String(matched.price ?? ''));
+        setStock(String(matched.stock ?? 1));
         setCondition(matched.condition || 'used');
         setLocation(matched.location || '');
         setDescription(matched.description || '');
@@ -142,6 +144,7 @@ function EditListingContent() {
     if (!listingId) return;
 
     const numericPrice = Number(price);
+    const numericStock = Math.max(0, Math.floor(Number(stock) || 0));
     const categoryId = subcategoryId || mainCategoryId;
     if (title.trim().length < 3) {
       toast.error('Title must be at least 3 characters.');
@@ -187,6 +190,7 @@ function EditListingContent() {
           title: title.trim(),
           categoryId,
           price: numericPrice,
+          stock: numericStock,
           condition,
           location: location.trim(),
           description: description.trim(),
@@ -352,6 +356,28 @@ function EditListingContent() {
                 onChange={(e) => setPrice(e.target.value)}
                 className="h-11 w-full rounded-[2px] border border-border px-3.5 text-sm text-ink outline-none focus:border-brand"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-stock"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
+              >
+                Stock Quantity <span className="font-normal normal-case text-muted">(Seller Only)</span>
+              </label>
+              <input
+                id="edit-stock"
+                type="number"
+                min="0"
+                max="9999"
+                required
+                value={stock}
+                onChange={(e) => setStock(e.target.value)}
+                className="h-11 w-full rounded-[2px] border border-border px-3.5 text-sm text-ink outline-none focus:border-brand"
+              />
+              <p className="mt-1 text-[11px] text-muted">
+                Set stock above 0 to restock a Sold listing back to Approved.
+              </p>
             </div>
 
             <div>

@@ -139,6 +139,7 @@ function SellerListingsContent() {
                   <th className="px-4 py-3">Listing</th>
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Stock</th>
                   <th className="px-4 py-3">Views</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Created</th>
@@ -177,6 +178,9 @@ function SellerListingsContent() {
                       <td className="px-4 py-3 font-medium text-ink">
                         {formatPrice(item.price)}
                       </td>
+                      <td className="px-4 py-3 text-xs font-medium text-ink">
+                        {item.stock ?? (item.status === 'sold' ? 0 : 1)}
+                      </td>
                       <td className="px-4 py-3 text-muted">{item.views || 0}</td>
                       <td className="px-4 py-3">
                         <StatusBadge status={item.status} />
@@ -198,7 +202,7 @@ function SellerListingsContent() {
                             className="inline-flex items-center gap-1 border border-border px-2.5 py-1.5 text-[11px] font-medium text-ink hover:border-brand hover:text-brand"
                           >
                             <FontAwesomeIcon icon={faPenToSquare} className="h-3 w-3" />
-                            Edit
+                            {item.status === 'sold' ? 'Restock' : 'Edit'}
                           </Link>
                           <button
                             type="button"

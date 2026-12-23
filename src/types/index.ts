@@ -64,6 +64,7 @@ export interface IListing {
   location: string;
   sellerId: string;
   status: ListingStatus;
+  stock?: number;
   isFeatured: boolean;
   views: number;
   createdAt: string;

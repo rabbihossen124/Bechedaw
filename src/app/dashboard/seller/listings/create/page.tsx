@@ -34,6 +34,7 @@ function CreateListingContent() {
   const [mainCategoryId, setMainCategoryId] = useState('');
   const [subcategoryId, setSubcategoryId] = useState('');
   const [price, setPrice] = useState('');
+  const [stock, setStock] = useState('1');
   const [condition, setCondition] = useState<ListingCondition>('like-new');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
@@ -106,6 +107,7 @@ function CreateListingContent() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const numericPrice = Number(price);
+    const numericStock = Math.max(1, Math.floor(Number(stock) || 1));
     const categoryId = subcategoryId || mainCategoryId;
 
     if (title.trim().length < 3) {
@@ -150,6 +152,7 @@ function CreateListingContent() {
           title: title.trim(),
           categoryId,
           price: numericPrice,
+          stock: numericStock,
           condition,
           location: location.trim(),
           description: description.trim(),
@@ -300,6 +303,29 @@ function CreateListingContent() {
                 placeholder="e.g. 450"
                 className="h-11 w-full rounded-[2px] border border-border px-3.5 text-sm text-ink outline-none focus:border-brand"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="listing-stock"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
+              >
+                Stock Quantity <span className="font-normal normal-case text-muted">(Seller Only)</span>
+              </label>
+              <input
+                id="listing-stock"
+                type="number"
+                min="1"
+                max="9999"
+                required
+                value={stock}
+                onChange={(e) => setStock(e.target.value)}
+                placeholder="e.g. 1"
+                className="h-11 w-full rounded-[2px] border border-border px-3.5 text-sm text-ink outline-none focus:border-brand"
+              />
+              <p className="mt-1 text-[11px] text-muted">
+                Hidden from buyers. Marks Sold automatically when stock hits 0.
+              </p>
             </div>
 
             <div>

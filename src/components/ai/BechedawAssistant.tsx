@@ -13,6 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AssistantIntroOverlay } from '@/components/ai/AssistantIntroOverlay';
@@ -29,17 +30,25 @@ interface RecommendedListing {
   category: string;
 }
 
+interface AiAction {
+  type: 'navigate';
+  path: string;
+  label: string;
+}
+
 interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
   recommendedListings?: RecommendedListing[];
+  action?: AiAction;
   isError?: boolean;
 }
 
 interface AiChatResponse {
   reply: string;
   recommendedListings: RecommendedListing[];
+  action?: AiAction;
 }
 
 const AVATAR_SRC = '/images/assistant-avatar.jpg';
@@ -70,6 +79,8 @@ function shouldSkipIntro(): boolean {
 }
 
 export function BechedawAssistant() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
   const [hasPlayedIntro, setHasPlayedIntro] = useState(false);
@@ -203,16 +214,22 @@ export function BechedawAssistant() {
     try {
       const res = await apiRequest<AiChatResponse>('/ai/chat', {
         method: 'POST',
-        body: JSON.stringify({ message: text, history }),
+        body: JSON.stringify({ message: text, history, currentPath: pathname || '/' }),
       });
 
+      const action = res.data?.action;
       const assistantMsg: ChatMessage = {
         id: `m-${Date.now()}`,
         role: 'model',
         text: res.data?.reply || 'I could not generate a response right now. Please try again.',
         recommendedListings: res.data?.recommendedListings || [],
+        action,
       };
       setMessages((prev) => [...prev, assistantMsg]);
+
+      if (action?.type === 'navigate' && action.path) {
+        router.push(action.path);
+      }
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -381,6 +398,15 @@ export function BechedawAssistant() {
                     >
                       {msg.text}
                     </div>
+
+                    {msg.action && (
+                      <Link
+                        href={msg.action.path}
+                        className="inline-flex items-center gap-1.5 rounded-[2px] border border-brand/30 bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand hover:text-white"
+                      >
+                        {msg.action.label} →
+                      </Link>
+                    )}
 
                     {msg.recommendedListings && msg.recommendedListings.length > 0 && (
                       <div className="w-full space-y-1.5">
