@@ -118,46 +118,74 @@ export default function CategoriesPage() {
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => (
-              <Link
-                key={category._id}
-                href={`/categories/${category._id}`}
-                className="group flex h-full flex-col border border-border bg-surface transition-colors hover:border-brand"
-              >
-                <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-surface-sand/70">
-                  {category.image ? (
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-16 w-16 items-center justify-center bg-surface text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                      <FontAwesomeIcon
-                        icon={getCategoryIcon(category.name)}
-                        className="h-7 w-7"
-                      />
-                    </div>
-                  )}
-                </div>
+            {categories
+              .filter((category) => !category.parentId)
+              .map((category) => {
+                const subcats = categories.filter((c) => c.parentId === category._id);
+                return (
+                  <div
+                    key={category._id}
+                    className="group flex h-full flex-col border border-border bg-surface transition-colors hover:border-brand"
+                  >
+                    <Link
+                      href={`/categories/${category._id}`}
+                      className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-surface-sand/70"
+                    >
+                      {category.image ? (
+                        <img
+                          src={category.image}
+                          alt={category.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-16 items-center justify-center bg-surface text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                          <FontAwesomeIcon
+                            icon={getCategoryIcon(category.name)}
+                            className="h-7 w-7"
+                          />
+                        </div>
+                      )}
+                    </Link>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-base font-medium text-ink transition-colors group-hover:text-brand">
-                    {category.name}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-muted">
-                    {category.description ||
-                      `Browse verified pre-owned items in ${category.name}.`}
-                  </p>
-                  <div className="mt-auto pt-4">
-                    <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-brand">
-                      Explore Category
-                      <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
-                    </span>
+                    <div className="flex flex-1 flex-col p-5">
+                      <Link
+                        href={`/categories/${category._id}`}
+                        className="text-base font-medium text-ink transition-colors hover:text-brand"
+                      >
+                        {category.name}
+                      </Link>
+                      <p className="mt-1.5 line-clamp-2 text-sm text-muted">
+                        {category.description ||
+                          `Browse verified pre-owned items in ${category.name}.`}
+                      </p>
+
+                      {subcats.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {subcats.map((sub) => (
+                            <Link
+                              key={sub._id}
+                              href={`/categories/${sub._id}`}
+                              className="rounded-[2px] border border-border bg-surface-gray/60 px-2 py-0.5 text-[11px] text-ink-soft transition-colors hover:border-brand hover:text-brand"
+                            >
+                              {sub.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-auto pt-4">
+                        <Link
+                          href={`/categories/${category._id}`}
+                          className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-brand"
+                        >
+                          Explore Category
+                          <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                );
+              })}
           </div>
         )}
       </section>

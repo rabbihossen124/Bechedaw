@@ -36,7 +36,8 @@ function EditListingContent() {
   const [notFound, setNotFound] = useState(false);
 
   const [title, setTitle] = useState('');
-  const [categoryId, setCategoryId] = useState('');
+  const [mainCategoryId, setMainCategoryId] = useState('');
+  const [subcategoryId, setSubcategoryId] = useState('');
   const [price, setPrice] = useState('');
   const [condition, setCondition] = useState<ListingCondition>('like-new');
   const [location, setLocation] = useState('');
@@ -71,7 +72,15 @@ function EditListingContent() {
         }
 
         setTitle(matched.title || '');
-        setCategoryId(matched.category?._id || matched.categoryId || '');
+        const matchedCatId = matched.category?._id || matched.categoryId || '';
+        const matchedCatDoc = (catRes.data || []).find((c) => c._id === matchedCatId);
+        if (matchedCatDoc?.parentId) {
+          setMainCategoryId(matchedCatDoc.parentId);
+          setSubcategoryId(matchedCatDoc._id);
+        } else {
+          setMainCategoryId(matchedCatId);
+          setSubcategoryId('');
+        }
         setPrice(String(matched.price ?? ''));
         setCondition(matched.condition || 'used');
         setLocation(matched.location || '');
@@ -133,6 +142,7 @@ function EditListingContent() {
     if (!listingId) return;
 
     const numericPrice = Number(price);
+    const categoryId = subcategoryId || mainCategoryId;
     if (title.trim().length < 3) {
       toast.error('Title must be at least 3 characters.');
       return;
@@ -255,22 +265,53 @@ function EditListingContent() {
                 htmlFor="edit-category"
                 className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
               >
-                Category
+                Main Category
               </label>
               <select
                 id="edit-category"
                 required
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                value={mainCategoryId}
+                onChange={(e) => {
+                  setMainCategoryId(e.target.value);
+                  setSubcategoryId('');
+                }}
                 className="h-11 w-full rounded-[2px] border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-brand"
               >
-                {categories.map((cat) => (
-                  <option key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </option>
-                ))}
+                {categories
+                  .filter((cat) => !cat.parentId)
+                  .map((cat) => (
+                    <option key={cat._id} value={cat._id}>
+                      {cat.name}
+                    </option>
+                  ))}
               </select>
             </div>
+
+            {categories.some((cat) => cat.parentId === mainCategoryId) && (
+              <div>
+                <label
+                  htmlFor="edit-subcategory"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
+                >
+                  Subcategory (Optional)
+                </label>
+                <select
+                  id="edit-subcategory"
+                  value={subcategoryId}
+                  onChange={(e) => setSubcategoryId(e.target.value)}
+                  className="h-11 w-full rounded-[2px] border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-brand"
+                >
+                  <option value="">General ({categories.find((c) => c._id === mainCategoryId)?.name})</option>
+                  {categories
+                    .filter((cat) => cat.parentId === mainCategoryId)
+                    .map((sub) => (
+                      <option key={sub._id} value={sub._id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
 
             <div>
               <label

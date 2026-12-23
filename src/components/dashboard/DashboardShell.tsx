@@ -27,6 +27,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ProtectedRoute, type SessionUser } from '@/components/auth/ProtectedRoute';
+import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
@@ -96,6 +97,7 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
 
   async function handleLogout() {
     try {
+      clearCachedAuthToken();
       await signOut();
       toast.success('Logged out successfully');
       router.push('/');

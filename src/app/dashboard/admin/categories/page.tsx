@@ -27,6 +27,7 @@ export default function AdminCategoriesPage() {
   const [editing, setEditing] = useState<ICategory | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [parentId, setParentId] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -55,6 +56,7 @@ export default function AdminCategoriesPage() {
     setEditing(null);
     setName('');
     setDescription('');
+    setParentId('');
     setIsActive(true);
     setImageFile(null);
     setImagePreview('');
@@ -64,6 +66,7 @@ export default function AdminCategoriesPage() {
     setEditing(category);
     setName(category.name);
     setDescription(category.description || '');
+    setParentId(category.parentId || '');
     setIsActive(category.isActive);
     setImageFile(null);
     setImagePreview(category.image || '');
@@ -99,6 +102,7 @@ export default function AdminCategoriesPage() {
         name: trimmedName,
         description: description.trim(),
         image: imageUrl,
+        parentId: parentId || null,
         isActive,
       };
 
@@ -179,9 +183,32 @@ export default function AdminCategoriesPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Electronics"
+                placeholder="e.g. Electronics, Phone, Shirt"
                 className="h-10 w-full rounded-[2px] border border-border px-3 text-sm text-ink outline-none focus:border-brand"
               />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink">
+                Parent Category (Optional)
+              </label>
+              <select
+                value={parentId}
+                onChange={(e) => setParentId(e.target.value)}
+                className="h-10 w-full rounded-[2px] border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-brand"
+              >
+                <option value="">None (Main Category)</option>
+                {categories
+                  .filter((cat) => !cat.parentId && cat._id !== editing?._id)
+                  .map((cat) => (
+                    <option key={cat._id} value={cat._id}>
+                      {cat.name}
+                    </option>
+                  ))}
+              </select>
+              <p className="mt-1 text-[11px] text-muted">
+                Leave as None to create a main category, or pick a parent to add a subcategory.
+              </p>
             </div>
 
             <div>
@@ -262,13 +289,17 @@ export default function AdminCategoriesPage() {
                 <thead className="border-b border-border bg-surface-gray/70 text-[11px] uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-4 py-3">Category</th>
+                    <th className="px-4 py-3">Type</th>
                     <th className="px-4 py-3">Listings</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {categories.map((cat) => (
+                  {categories.map((cat) => {
+                    const childCount = categories.filter((c) => c.parentId === cat._id).length;
+                    const deleteBlocked = (cat.listingCount ?? 0) > 0 || childCount > 0;
+                    return (
                     <tr key={cat._id} className="hover:bg-surface-gray/40">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -284,12 +315,25 @@ export default function AdminCategoriesPage() {
                             )}
                           </div>
                           <div>
-                            <p className="font-medium text-ink">{cat.name}</p>
+                            <p className="font-medium text-ink">
+                              {cat.parentId ? `↳ ${cat.name}` : cat.name}
+                            </p>
                             <p className="max-w-[260px] truncate text-[11px] text-muted">
                               {cat.description || '—'}
                             </p>
                           </div>
                         </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        {cat.parentId ? (
+                          <span className="inline-flex rounded-[2px] border border-brand/25 bg-brand-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-brand">
+                            Sub of {cat.parentName || 'Main'}
+                          </span>
+                        ) : (
+                          <span className="inline-flex rounded-[2px] border border-border bg-surface-gray px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-soft">
+                            Main{childCount > 0 ? ` (${childCount})` : ''}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 font-medium text-ink">{cat.listingCount ?? 0}</td>
                       <td className="px-4 py-3">
@@ -307,12 +351,14 @@ export default function AdminCategoriesPage() {
                           </button>
                           <button
                             type="button"
-                            disabled={(cat.listingCount ?? 0) > 0}
+                            disabled={deleteBlocked}
                             onClick={() => setDeleteTarget(cat)}
                             title={
-                              (cat.listingCount ?? 0) > 0
-                                ? 'Cannot delete category with attached listings'
-                                : 'Delete category'
+                              childCount > 0
+                                ? 'Delete subcategories first'
+                                : (cat.listingCount ?? 0) > 0
+                                  ? 'Cannot delete category with attached listings'
+                                  : 'Delete category'
                             }
                             className="inline-flex h-8 w-8 items-center justify-center border border-border text-muted hover:border-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                           >
@@ -321,7 +367,8 @@ export default function AdminCategoriesPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

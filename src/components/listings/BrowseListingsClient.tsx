@@ -173,6 +173,15 @@ export function BrowseListingsClient() {
     urlSearch || urlCategoryId || urlCondition || urlLocation || urlMinPrice || urlMaxPrice,
   );
 
+  const mainCategories = categories.filter((c) => !c.parentId);
+  const selectedCategory = categories.find((c) => c._id === urlCategoryId);
+  const activeParentId = selectedCategory
+    ? selectedCategory.parentId || selectedCategory._id
+    : '';
+  const activeSubcategories = activeParentId
+    ? categories.filter((c) => c.parentId === activeParentId)
+    : [];
+
   const filterSidebarContent = (
     <div className="space-y-8">
       <div>
@@ -217,25 +226,54 @@ export function BrowseListingsClient() {
               All Categories
             </button>
           </li>
-          {categories.map((category) => (
-            <li key={category._id}>
-              <button
-                type="button"
-                onClick={() => {
-                  updateQuery({ categoryId: category._id });
-                  setMobileFiltersOpen(false);
-                }}
-                className={cn(
-                  'w-full py-1 text-left transition-colors',
-                  urlCategoryId === category._id
-                    ? 'font-medium text-brand'
-                    : 'text-muted hover:text-brand',
+          {mainCategories.map((category) => {
+            const subcats = categories.filter((c) => c.parentId === category._id);
+            const isMainActive = urlCategoryId === category._id;
+            const isExpanded = isMainActive || subcats.some((s) => s._id === urlCategoryId);
+            return (
+              <li key={category._id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateQuery({ categoryId: category._id });
+                    setMobileFiltersOpen(false);
+                  }}
+                  className={cn(
+                    'flex w-full items-center justify-between py-1 text-left transition-colors',
+                    isMainActive ? 'font-medium text-brand' : 'text-muted hover:text-brand',
+                  )}
+                >
+                  <span>{category.name}</span>
+                  {subcats.length > 0 && (
+                    <span className="text-[11px] text-muted-light">{subcats.length}</span>
+                  )}
+                </button>
+                {subcats.length > 0 && isExpanded && (
+                  <ul className="ml-3 mt-1 space-y-1 border-l border-border pl-3 text-xs">
+                    {subcats.map((sub) => (
+                      <li key={sub._id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateQuery({ categoryId: sub._id });
+                            setMobileFiltersOpen(false);
+                          }}
+                          className={cn(
+                            'w-full py-0.5 text-left transition-colors',
+                            urlCategoryId === sub._id
+                              ? 'font-medium text-brand'
+                              : 'text-muted hover:text-brand',
+                          )}
+                        >
+                          {sub.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              >
-                {category.name}
-              </button>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -375,6 +413,38 @@ export function BrowseListingsClient() {
               </select>
             </div>
           </div>
+
+          {activeSubcategories.length > 0 && (
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => updateQuery({ categoryId: activeParentId })}
+                className={cn(
+                  'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                  urlCategoryId === activeParentId
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                )}
+              >
+                All {categories.find((c) => c._id === activeParentId)?.name || ''}
+              </button>
+              {activeSubcategories.map((sub) => (
+                <button
+                  key={sub._id}
+                  type="button"
+                  onClick={() => updateQuery({ categoryId: sub._id })}
+                  className={cn(
+                    'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                    urlCategoryId === sub._id
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                  )}
+                >
+                  {sub.name}
+                </button>
+              ))}
+            </div>
+          )}
 
           {loading ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

@@ -25,6 +25,7 @@ export default function CategoryDetailsPage() {
   const categoryId = String(params?.id || '');
 
   const [category, setCategory] = useState<ICategory | null>(null);
+  const [allCategories, setAllCategories] = useState<ICategory[]>([]);
   const [listings, setListings] = useState<IListing[]>([]);
   const [meta, setMeta] = useState<IPaginationMeta>({
     page: 1,
@@ -45,8 +46,9 @@ export default function CategoryDetailsPage() {
       setLoading(true);
       setError('');
       try {
-        const [catRes, listRes] = await Promise.all([
+        const [catRes, allCatsRes, listRes] = await Promise.all([
           apiRequest<ICategory>(`/categories/${categoryId}`),
+          apiRequest<ICategory[]>('/categories'),
           apiRequest<IListing[]>(
             `/listings?categoryId=${encodeURIComponent(categoryId)}&sort=${encodeURIComponent(sort)}&page=${page}&limit=${PAGE_LIMIT}`,
           ),
@@ -54,6 +56,7 @@ export default function CategoryDetailsPage() {
 
         if (active) {
           setCategory(catRes.data || null);
+          setAllCategories(allCatsRes.data || []);
           setListings(listRes.data || []);
           setMeta(
             listRes.meta || {
@@ -80,6 +83,10 @@ export default function CategoryDetailsPage() {
   }, [categoryId, sort, page]);
 
   const title = category?.name || 'Category';
+  const parentId = category?.parentId || category?._id || '';
+  const childCategories = parentId
+    ? allCategories.filter((c) => c.parentId === parentId)
+    : [];
 
   return (
     <div>
@@ -88,6 +95,9 @@ export default function CategoryDetailsPage() {
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Categories', href: '/categories' },
+          ...(category?.parentId && category?.parentName
+            ? [{ label: category.parentName, href: `/categories/${category.parentId}` }]
+            : []),
           { label: title },
         ]}
       />
@@ -132,9 +142,39 @@ export default function CategoryDetailsPage() {
         </div>
 
         {category?.description && (
-          <p className="mb-8 max-w-2xl text-sm leading-relaxed text-muted">
+          <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">
             {category.description}
           </p>
+        )}
+
+        {childCategories.length > 0 && (
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            <Link
+              href={`/categories/${parentId}`}
+              className={cn(
+                'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                categoryId === parentId
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+              )}
+            >
+              All {allCategories.find((c) => c._id === parentId)?.name || 'Items'}
+            </Link>
+            {childCategories.map((sub) => (
+              <Link
+                key={sub._id}
+                href={`/categories/${sub._id}`}
+                className={cn(
+                  'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                  categoryId === sub._id
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                )}
+              >
+                {sub.name}
+              </Link>
+            ))}
+          </div>
         )}
 
         {loading ? (

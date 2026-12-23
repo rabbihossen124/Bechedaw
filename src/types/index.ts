@@ -34,6 +34,8 @@ export interface ICategory {
   name: string;
   description?: string;
   image?: string;
+  parentId?: string | null;
+  parentName?: string | null;
   isActive: boolean;
   listingCount?: number;
   createdAt?: string;

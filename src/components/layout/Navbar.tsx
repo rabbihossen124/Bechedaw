@@ -18,6 +18,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { NAV_LINKS, SITE_CONFIG } from '@/constants/site';
+import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
@@ -96,6 +97,7 @@ export function Navbar() {
 
   async function handleLogout() {
     try {
+      clearCachedAuthToken();
       await signOut();
       setDropdownOpen(false);
       setMobileOpen(false);

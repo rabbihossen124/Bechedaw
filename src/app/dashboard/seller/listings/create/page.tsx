@@ -31,7 +31,8 @@ function CreateListingContent() {
   const [loadingCategories, setLoadingCategories] = useState(true);
 
   const [title, setTitle] = useState('');
-  const [categoryId, setCategoryId] = useState('');
+  const [mainCategoryId, setMainCategoryId] = useState('');
+  const [subcategoryId, setSubcategoryId] = useState('');
   const [price, setPrice] = useState('');
   const [condition, setCondition] = useState<ListingCondition>('like-new');
   const [location, setLocation] = useState('');
@@ -48,8 +49,9 @@ function CreateListingContent() {
         const res = await apiRequest<ICategory[]>('/categories');
         if (active && res.data) {
           setCategories(res.data);
-          if (res.data.length > 0) {
-            setCategoryId(res.data[0]._id);
+          const firstMain = res.data.find((cat) => !cat.parentId) || res.data[0];
+          if (firstMain) {
+            setMainCategoryId(firstMain._id);
           }
         }
       } catch {
@@ -104,6 +106,7 @@ function CreateListingContent() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const numericPrice = Number(price);
+    const categoryId = subcategoryId || mainCategoryId;
 
     if (title.trim().length < 3) {
       toast.error('Title must be at least 3 characters.');
@@ -204,27 +207,58 @@ function CreateListingContent() {
                 htmlFor="listing-category"
                 className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
               >
-                Category
+                Main Category
               </label>
               <select
                 id="listing-category"
                 required
                 disabled={loadingCategories || categories.length === 0}
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                value={mainCategoryId}
+                onChange={(e) => {
+                  setMainCategoryId(e.target.value);
+                  setSubcategoryId('');
+                }}
                 className="h-11 w-full rounded-[2px] border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-brand disabled:opacity-50"
               >
-                {categories.length === 0 ? (
+                {categories.filter((cat) => !cat.parentId).length === 0 ? (
                   <option value="">No categories available</option>
                 ) : (
-                  categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>
-                      {cat.name}
-                    </option>
-                  ))
+                  categories
+                    .filter((cat) => !cat.parentId)
+                    .map((cat) => (
+                      <option key={cat._id} value={cat._id}>
+                        {cat.name}
+                      </option>
+                    ))
                 )}
               </select>
             </div>
+
+            {categories.some((cat) => cat.parentId === mainCategoryId) && (
+              <div>
+                <label
+                  htmlFor="listing-subcategory"
+                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink"
+                >
+                  Subcategory (Optional)
+                </label>
+                <select
+                  id="listing-subcategory"
+                  value={subcategoryId}
+                  onChange={(e) => setSubcategoryId(e.target.value)}
+                  className="h-11 w-full rounded-[2px] border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-brand"
+                >
+                  <option value="">General ({categories.find((c) => c._id === mainCategoryId)?.name})</option>
+                  {categories
+                    .filter((cat) => cat.parentId === mainCategoryId)
+                    .map((sub) => (
+                      <option key={sub._id} value={sub._id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
 
             <div>
               <label
