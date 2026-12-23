@@ -35,35 +35,37 @@ export function ListingCard({ listing }: ListingCardProps) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-muted">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-1.5 text-[10px] uppercase tracking-wider text-muted sm:text-[11px]">
           <span className="truncate">{categoryName}</span>
           <span className="inline-flex shrink-0 items-center gap-1">
             <FontAwesomeIcon icon={faLocationDot} className="h-2.5 w-2.5 text-brand" />
-            <span className="max-w-[110px] truncate normal-case tracking-normal">
+            <span className="max-w-[72px] truncate normal-case tracking-normal sm:max-w-[110px]">
               {listing.location}
             </span>
           </span>
         </div>
 
-        <Link href={`/listings/${listing._id}`} className="mt-2">
-          <h3 className="line-clamp-1 text-sm font-medium text-ink transition-colors group-hover:text-brand">
+        <Link href={`/listings/${listing._id}`} className="mt-1.5 sm:mt-2">
+          <h3 className="line-clamp-1 text-xs font-medium text-ink transition-colors group-hover:text-brand sm:text-sm">
             {listing.title}
           </h3>
         </Link>
 
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted sm:text-xs">
           {listing.description}
         </p>
 
-        <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between border-t border-border pt-3">
-            <span className="text-base font-semibold text-ink">{formatPrice(listing.price)}</span>
+        <div className="mt-auto pt-3 sm:pt-4">
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5 sm:pt-3">
+            <span className="text-sm font-semibold text-ink sm:text-base">
+              {formatPrice(listing.price)}
+            </span>
             <Link
               href={`/listings/${listing._id}`}
-              className="text-[11px] font-medium uppercase tracking-wider text-brand transition-colors hover:text-brand-hover"
+              className="text-[10px] font-medium uppercase tracking-wider text-brand transition-colors hover:text-brand-hover sm:text-[11px]"
             >
-              View Details
+              View
             </Link>
           </div>
         </div>

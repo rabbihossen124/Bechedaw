@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/Button';
 import { ConditionBadge } from '@/components/ui/ConditionBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageBanner } from '@/components/ui/PageBanner';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, clearCachedAuthToken } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 import { formatDate, formatPrice, getConditionLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -116,7 +116,14 @@ export default function ListingDetailsPage() {
       setInWishlist(added);
       toast.success(added ? 'Saved to wishlist' : 'Removed from wishlist');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not update wishlist');
+      const msg = err instanceof Error ? err.message : 'Could not update wishlist';
+      if (msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('token')) {
+        clearCachedAuthToken();
+        toast.error('Please sign in again to save items to your wishlist.');
+        router.push(`/login?callbackUrl=${encodeURIComponent(`/listings/${listingId}`)}`);
+        return;
+      }
+      toast.error(msg);
     } finally {
       setWishlistBusy(false);
     }

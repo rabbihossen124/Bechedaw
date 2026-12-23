@@ -43,6 +43,8 @@ export default function AdminListingsPage() {
     action: () => Promise<void>;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [previewListing, setPreviewListing] = useState<IListing | null>(null);
+  const [previewImageIdx, setPreviewImageIdx] = useState(0);
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -264,13 +266,17 @@ export default function AdminListingsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          href={`/listings/${item._id}`}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewListing(item);
+                            setPreviewImageIdx(0);
+                          }}
                           className="inline-flex h-8 w-8 items-center justify-center border border-border text-ink hover:border-brand hover:text-brand"
-                          title="View public listing"
+                          title="Inspect listing details"
                         >
                           <FontAwesomeIcon icon={faEye} className="h-3 w-3" />
-                        </Link>
+                        </button>
 
                         {item.status !== 'approved' && item.status !== 'sold' && (
                           <button
@@ -361,6 +367,141 @@ export default function AdminListingsPage() {
         onConfirm={executeConfirm}
         onCancel={() => setConfirmState(null)}
       />
+
+      {previewListing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-border bg-surface p-6">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-3">
+              <div>
+                <h3 className="text-base font-medium text-ink">{previewListing.title}</h3>
+                <p className="mt-0.5 text-xs text-muted">
+                  Seller: {previewListing.seller?.businessName || previewListing.seller?.name || 'Seller'} ·{' '}
+                  {formatDate(previewListing.createdAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => setPreviewListing(null)}
+                className="text-muted hover:text-ink"
+              >
+                <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              {previewListing.images && previewListing.images.length > 0 && (
+                <div className="space-y-2">
+                  <div className="aspect-[16/10] w-full overflow-hidden border border-border bg-surface-gray">
+                    <img
+                      src={previewListing.images[previewImageIdx] || previewListing.images[0]}
+                      alt={previewListing.title}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  {previewListing.images.length > 1 && (
+                    <div className="flex flex-wrap gap-2">
+                      {previewListing.images.map((imgUrl, idx) => (
+                        <button
+                          key={`${imgUrl}-${idx}`}
+                          type="button"
+                          onClick={() => setPreviewImageIdx(idx)}
+                          className={cn(
+                            'h-14 w-16 overflow-hidden border',
+                            previewImageIdx === idx ? 'border-brand ring-1 ring-brand' : 'border-border',
+                          )}
+                        >
+                          <img src={imgUrl} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 border border-border bg-surface-gray/40 p-4 text-xs sm:grid-cols-4">
+                <div>
+                  <p className="uppercase text-muted">Price</p>
+                  <p className="mt-0.5 font-semibold text-brand">{formatPrice(previewListing.price)}</p>
+                </div>
+                <div>
+                  <p className="uppercase text-muted">Category</p>
+                  <p className="mt-0.5 font-medium text-ink">
+                    {previewListing.category?.name || 'General'}
+                  </p>
+                </div>
+                <div>
+                  <p className="uppercase text-muted">Condition</p>
+                  <p className="mt-0.5 font-medium text-ink">
+                    {getConditionLabel(previewListing.condition)}
+                  </p>
+                </div>
+                <div>
+                  <p className="uppercase text-muted">Status</p>
+                  <div className="mt-0.5">
+                    <StatusBadge status={previewListing.status} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-xs">
+                <p className="font-medium uppercase tracking-wider text-muted">Location</p>
+                <p className="mt-1 text-sm text-ink">{previewListing.location}</p>
+              </div>
+
+              <div className="text-xs">
+                <p className="font-medium uppercase tracking-wider text-muted">Description</p>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+                  {previewListing.description}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {previewListing.status !== 'approved' && previewListing.status !== 'sold' && (
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        await handleUpdateStatus(previewListing._id, 'approved');
+                        setPreviewListing(null);
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faCheck} className="h-3 w-3" />
+                      Approve
+                    </Button>
+                  )}
+                  {previewListing.status !== 'rejected' && previewListing.status !== 'sold' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        await handleUpdateStatus(previewListing._id, 'rejected');
+                        setPreviewListing(null);
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faXmark} className="h-3 w-3" />
+                      Reject
+                    </Button>
+                  )}
+                </div>
+
+                {(previewListing.status === 'approved' || previewListing.status === 'active') && (
+                  <Link
+                    href={`/listings/${previewListing._id}`}
+                    className="text-xs font-medium uppercase tracking-wider text-brand hover:underline"
+                  >
+                    Open Public Page →
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
