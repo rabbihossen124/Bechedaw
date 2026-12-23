@@ -22,19 +22,6 @@ Bechedaw.com enables community members to safely buy and sell pre-owned items wi
 ## Test Credentials
 Demo credentials for **Admin**, **Seller**, and **Buyer** accounts are intentionally omitted from this public repository for security and shared privately with evaluators upon submission.
 
-## Environment Variables (`.env.local`)
-Configure these values locally and in Vercel (never commit `.env.local`):
-- `NEXT_PUBLIC_APP_URL`
-- `NEXT_PUBLIC_API_URL`
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-- `NEXT_PUBLIC_IMGBB_API_KEY`
-- `BETTER_AUTH_SECRET`
-- `BETTER_AUTH_URL`
-- `MONGODB_URI`
-- `MONGODB_DB_NAME`
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-
 ## Scripts
 ```bash
 npm install
