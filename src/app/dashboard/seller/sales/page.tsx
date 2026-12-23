@@ -342,6 +342,13 @@ function SellerSalesContent() {
                 </div>
               </div>
 
+              {selectedOrder.status === 'pending' && selectedOrder.paymentStatus !== 'paid' && (
+                <div className="border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                  This order is awaiting buyer payment. Shipping actions unlock once payment is
+                  confirmed.
+                </div>
+              )}
+
               {(selectedOrder.status === 'confirmed' || selectedOrder.status === 'shipped') && (
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
                   {selectedOrder.status === 'confirmed' && (
