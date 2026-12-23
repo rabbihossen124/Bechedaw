@@ -24,7 +24,7 @@ interface Particle {
   phase: number;
 }
 
-const DURATION_MS = 5000;
+const DURATION_MS = 3000;
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -156,19 +156,19 @@ export function AssistantIntroOverlay({
       const pct = Math.min(1, elapsed / DURATION_MS);
 
       setProgress(Math.round(pct * 100));
-      if (elapsed >= 4000) {
+      if (elapsed >= 2350) {
         setShowPortrait(true);
       }
 
       ctx.fillStyle = 'rgba(6, 9, 19, 0.38)';
       ctx.fillRect(0, 0, size, size);
 
-      const spin = elapsed * 0.0022;
+      const spin = elapsed * 0.0034;
       const cosR = Math.cos(spin);
       const sinR = Math.sin(spin);
-      const glowPulse = 0.7 + 0.3 * Math.sin(elapsed * 0.006);
+      const glowPulse = 0.7 + 0.3 * Math.sin(elapsed * 0.009);
 
-      if (elapsed < 3950) {
+      if (elapsed < 2320) {
         const halo = ctx.createRadialGradient(cx, cy, sphereRadius * 0.1, cx, cy, sphereRadius * 1.45);
         halo.addColorStop(0, `rgba(226, 122, 49, ${0.18 * glowPulse})`);
         halo.addColorStop(0.55, `rgba(56, 189, 248, ${0.08 * glowPulse})`);
@@ -191,16 +191,16 @@ export function AssistantIntroOverlay({
         let color = p.glowColor;
         let alpha = 0.92;
 
-        if (elapsed < 1400) {
-          const t = easeOutQuart(elapsed / 1400);
+        if (elapsed < 840) {
+          const t = easeOutQuart(elapsed / 840);
           px = p.startX + (sx - p.startX) * t;
           py = p.startY + (sy - p.startY) * t;
           alpha = 0.35 + 0.65 * t;
-          dotSize = p.size * (0.9 + 0.3 * Math.sin(elapsed * 0.009 + p.phase));
+          dotSize = p.size * (0.9 + 0.3 * Math.sin(elapsed * 0.012 + p.phase));
           if (i % 5 === 0) color = '#38bdf8';
           else if (i % 3 === 0) color = '#e27a31';
           else color = '#fef3c7';
-        } else if (elapsed < 2450) {
+        } else if (elapsed < 1470) {
           px = sx;
           py = sy;
           dotSize = p.size * Math.max(0.65, perspective);
@@ -209,13 +209,13 @@ export function AssistantIntroOverlay({
           else if (i % 2 === 0) color = '#f59e0b';
           else color = '#ffffff';
         } else {
-          const t = easeInOutCubic(Math.min(1, (elapsed - 2450) / 1600));
-          const swirl = Math.sin(t * Math.PI) * 18 * Math.sin(p.phase + elapsed * 0.004);
+          const t = easeInOutCubic(Math.min(1, (elapsed - 1470) / 960));
+          const swirl = Math.sin(t * Math.PI) * 18 * Math.sin(p.phase + elapsed * 0.006);
           px = sx + (p.targetX - sx) * t + swirl * (1 - t);
           py = sy + (p.targetY - sy) * t;
           color = t > 0.35 ? p.color : p.glowColor;
           dotSize = p.size * (1 + t * 0.85);
-          alpha = elapsed > 4000 ? Math.max(0, 1 - (elapsed - 4000) / 600) : 0.95;
+          alpha = elapsed > 2350 ? Math.max(0, 1 - (elapsed - 2350) / 400) : 0.95;
         }
 
         if (alpha <= 0.02) continue;
