@@ -72,6 +72,7 @@ function shouldSkipIntro(): boolean {
 export function BechedawAssistant() {
   const [open, setOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
+  const [hasPlayedIntro, setHasPlayedIntro] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [voiceMuted, setVoiceMuted] = useState(false);
 
@@ -122,6 +123,7 @@ export function BechedawAssistant() {
   );
 
   const finishIntroAndOpenChat = useCallback(() => {
+    setHasPlayedIntro(true);
     setShowIntro(false);
     setOpen(true);
     speakGreeting();
@@ -136,9 +138,12 @@ export function BechedawAssistant() {
       return;
     }
 
-    if (shouldSkipIntro()) {
+    if (hasPlayedIntro || shouldSkipIntro()) {
       setOpen(true);
-      speakGreeting();
+      if (!hasPlayedIntro) {
+        setHasPlayedIntro(true);
+        speakGreeting();
+      }
       return;
     }
 
@@ -235,6 +240,14 @@ export function BechedawAssistant() {
     if (sending) return;
     setMessages([WELCOME_MESSAGE]);
     setInput('');
+    setHasPlayedIntro(false);
+    if (!shouldSkipIntro()) {
+      setOpen(false);
+      setShowIntro(true);
+    } else {
+      setHasPlayedIntro(true);
+      speakGreeting();
+    }
   }
 
   return (
@@ -375,7 +388,6 @@ export function BechedawAssistant() {
                           <Link
                             key={item.id}
                             href={`/listings/${item.id}`}
-                            onClick={() => setOpen(false)}
                             className="block rounded-[2px] border border-border bg-surface px-3 py-2 transition-colors hover:border-brand"
                           >
                             <p className="truncate text-xs font-medium text-ink">{item.title}</p>
