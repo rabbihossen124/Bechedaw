@@ -152,7 +152,7 @@ export default function CategoryDetailsPage() {
             <Link
               href={`/categories/${parentId}`}
               className={cn(
-                'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
                 categoryId === parentId
                   ? 'border-brand bg-brand text-white'
                   : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
@@ -165,7 +165,7 @@ export default function CategoryDetailsPage() {
                 key={sub._id}
                 href={`/categories/${sub._id}`}
                 className={cn(
-                  'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
+                  'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
                   categoryId === sub._id
                     ? 'border-brand bg-brand text-white'
                     : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',

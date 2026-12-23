@@ -35,6 +35,7 @@ export function BrowseListingsClient() {
   const urlPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const [searchInput, setSearchInput] = useState(urlSearch);
+  const [searchCategoryId, setSearchCategoryId] = useState(urlCategoryId);
   const [locationInput, setLocationInput] = useState(urlLocation);
   const [minPriceInput, setMinPriceInput] = useState(urlMinPrice);
   const [maxPriceInput, setMaxPriceInput] = useState(urlMaxPrice);
@@ -53,10 +54,11 @@ export function BrowseListingsClient() {
 
   useEffect(() => {
     setSearchInput(urlSearch);
+    setSearchCategoryId(urlCategoryId);
     setLocationInput(urlLocation);
     setMinPriceInput(urlMinPrice);
     setMaxPriceInput(urlMaxPrice);
-  }, [urlSearch, urlLocation, urlMinPrice, urlMaxPrice]);
+  }, [urlSearch, urlCategoryId, urlLocation, urlMinPrice, urlMaxPrice]);
 
   useEffect(() => {
     let active = true;
@@ -139,9 +141,12 @@ export function BrowseListingsClient() {
     };
   }, [urlSearch, urlCategoryId, urlCondition, urlLocation, urlMinPrice, urlMaxPrice, urlSort, urlPage]);
 
-  function handleSearchSubmit(event: FormEvent) {
+  function handleSearchBarSubmit(event: FormEvent) {
     event.preventDefault();
-    updateQuery({ search: searchInput.trim() || null });
+    updateQuery({
+      search: searchInput.trim() || null,
+      categoryId: searchCategoryId || null,
+    });
     setMobileFiltersOpen(false);
   }
 
@@ -162,6 +167,7 @@ export function BrowseListingsClient() {
 
   function handleClearAll() {
     setSearchInput('');
+    setSearchCategoryId('');
     setLocationInput('');
     setMinPriceInput('');
     setMaxPriceInput('');
@@ -178,34 +184,13 @@ export function BrowseListingsClient() {
   const activeParentId = selectedCategory
     ? selectedCategory.parentId || selectedCategory._id
     : '';
+  const activeParentCategory = categories.find((c) => c._id === activeParentId);
   const activeSubcategories = activeParentId
     ? categories.filter((c) => c.parentId === activeParentId)
     : [];
 
   const filterSidebarContent = (
     <div className="space-y-8">
-      <div>
-        <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
-          Search
-        </h3>
-        <form onSubmit={handleSearchSubmit} className="flex border border-border focus-within:border-brand">
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Keywords..."
-            className="h-10 min-w-0 flex-1 bg-surface px-3 text-xs text-ink outline-none placeholder:text-muted-light"
-          />
-          <button
-            type="submit"
-            aria-label="Search listings"
-            className="flex h-10 w-10 items-center justify-center bg-surface-gray text-ink-soft transition-colors hover:bg-brand hover:text-white"
-          >
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
-          </button>
-        </form>
-      </div>
-
       <div>
         <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
           Categories
@@ -279,7 +264,48 @@ export function BrowseListingsClient() {
 
       <div>
         <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
-          Filter By Price (৳)
+          Condition <span className="font-normal normal-case text-muted">(Optional)</span>
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              updateQuery({ condition: null });
+              setMobileFiltersOpen(false);
+            }}
+            className={cn(
+              'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+              !urlCondition
+                ? 'border-brand bg-brand text-white'
+                : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+            )}
+          >
+            All
+          </button>
+          {CONDITION_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                updateQuery({ condition: option.value });
+                setMobileFiltersOpen(false);
+              }}
+              className={cn(
+                'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+                urlCondition === option.value
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
+          Price (৳) <span className="font-normal normal-case text-muted">(Optional)</span>
         </h3>
         <form onSubmit={handlePriceSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
@@ -301,55 +327,14 @@ export function BrowseListingsClient() {
             />
           </div>
           <Button type="submit" size="sm" className="w-full">
-            Filter
+            Apply Price
           </Button>
         </form>
       </div>
 
       <div>
         <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
-          Condition
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              updateQuery({ condition: null });
-              setMobileFiltersOpen(false);
-            }}
-            className={cn(
-              'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
-              !urlCondition
-                ? 'border-brand bg-brand text-white'
-                : 'border-border text-muted hover:border-brand hover:text-brand',
-            )}
-          >
-            All
-          </button>
-          {CONDITION_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => {
-                updateQuery({ condition: option.value });
-                setMobileFiltersOpen(false);
-              }}
-              className={cn(
-                'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
-                urlCondition === option.value
-                  ? 'border-brand bg-brand text-white'
-                  : 'border-border text-muted hover:border-brand hover:text-brand',
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
-          Location
+          Location <span className="font-normal normal-case text-muted">(Optional)</span>
         </h3>
         <form onSubmit={handleLocationSubmit} className="space-y-2.5">
           <input
@@ -374,12 +359,122 @@ export function BrowseListingsClient() {
   );
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <div className="grid gap-10 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">{filterSidebarContent}</aside>
 
-        <div className="lg:col-span-9">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-border bg-surface-gray/50 px-4 py-3">
+        <div className="min-w-0 lg:col-span-9">
+          <form
+            onSubmit={handleSearchBarSubmit}
+            className="mb-6 flex flex-col gap-2.5 border border-border bg-surface p-3 sm:flex-row sm:items-center"
+          >
+            <select
+              aria-label="Select category to search"
+              value={searchCategoryId}
+              onChange={(e) => setSearchCategoryId(e.target.value)}
+              className="h-10 w-full shrink-0 rounded-[2px] border border-border bg-surface px-3 text-xs text-ink outline-none focus:border-brand sm:w-48"
+            >
+              <option value="">All Categories</option>
+              {mainCategories.map((main) => {
+                const subcats = categories.filter((c) => c.parentId === main._id);
+                return (
+                  <optgroup key={main._id} label={main.name}>
+                    <option value={main._id}>All {main.name}</option>
+                    {subcats.map((sub) => (
+                      <option key={sub._id} value={sub._id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
+            </select>
+
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search by product name (e.g. Mobile, Laptop, Pant, Shirt)..."
+              className="h-10 min-w-0 flex-1 rounded-[2px] border border-border bg-surface px-3.5 text-xs text-ink outline-none placeholder:text-muted-light focus:border-brand"
+            />
+
+            <Button type="submit" size="sm" className="h-10 shrink-0 px-5">
+              <FontAwesomeIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
+              Search
+            </Button>
+          </form>
+
+          {mainCategories.length > 0 && (
+            <div className="mb-4 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => updateQuery({ categoryId: null })}
+                  className={cn(
+                    'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
+                    !urlCategoryId
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                  )}
+                >
+                  All Products
+                </button>
+                {mainCategories.map((category) => {
+                  const isActive =
+                    urlCategoryId === category._id || activeParentId === category._id;
+                  return (
+                    <button
+                      key={category._id}
+                      type="button"
+                      onClick={() => updateQuery({ categoryId: category._id })}
+                      className={cn(
+                        'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
+                        isActive
+                          ? 'border-brand bg-brand text-white'
+                          : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                      )}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeSubcategories.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 rounded-[2px] bg-surface-sand/55 px-3 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => updateQuery({ categoryId: activeParentId })}
+                    className={cn(
+                      'rounded-full border px-3.5 py-1 text-[11px] font-medium transition-colors',
+                      urlCategoryId === activeParentId
+                        ? 'border-ink bg-ink text-white'
+                        : 'border-border-dark bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                    )}
+                  >
+                    All {activeParentCategory?.name || ''}
+                  </button>
+                  {activeSubcategories.map((sub) => (
+                    <button
+                      key={sub._id}
+                      type="button"
+                      onClick={() => updateQuery({ categoryId: sub._id })}
+                      className={cn(
+                        'rounded-full border px-3.5 py-1 text-[11px] font-medium transition-colors',
+                        urlCategoryId === sub._id
+                          ? 'border-ink bg-ink text-white'
+                          : 'border-border-dark bg-surface text-ink-soft hover:border-brand hover:text-brand',
+                      )}
+                    >
+                      {sub.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface-gray/50 px-4 py-3">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -414,38 +509,6 @@ export function BrowseListingsClient() {
             </div>
           </div>
 
-          {activeSubcategories.length > 0 && (
-            <div className="mb-6 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => updateQuery({ categoryId: activeParentId })}
-                className={cn(
-                  'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
-                  urlCategoryId === activeParentId
-                    ? 'border-brand bg-brand text-white'
-                    : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                )}
-              >
-                All {categories.find((c) => c._id === activeParentId)?.name || ''}
-              </button>
-              {activeSubcategories.map((sub) => (
-                <button
-                  key={sub._id}
-                  type="button"
-                  onClick={() => updateQuery({ categoryId: sub._id })}
-                  className={cn(
-                    'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
-                    urlCategoryId === sub._id
-                      ? 'border-brand bg-brand text-white'
-                      : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                  )}
-                >
-                  {sub.name}
-                </button>
-              ))}
-            </div>
-          )}
-
           {loading ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -457,7 +520,7 @@ export function BrowseListingsClient() {
           ) : listings.length === 0 ? (
             <EmptyState
               title="No matching listings found"
-              description="Try adjusting your search keywords, price range, condition, or location filters."
+              description="Try adjusting your category, search keywords, or optional filters."
               actionLabel={hasActiveFilters ? 'Reset Filters' : 'Start Selling'}
               actionHref={hasActiveFilters ? '/listings' : '/become-seller'}
             />
@@ -529,7 +592,9 @@ export function BrowseListingsClient() {
           />
           <div className="h-full w-80 max-w-[85vw] overflow-y-auto bg-surface p-6">
             <div className="mb-6 flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">Filters</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
+                Optional Filters
+              </h2>
               <button
                 type="button"
                 aria-label="Close filters"
