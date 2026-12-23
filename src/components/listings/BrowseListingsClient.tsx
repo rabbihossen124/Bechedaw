@@ -35,7 +35,6 @@ export function BrowseListingsClient() {
   const urlPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const [searchInput, setSearchInput] = useState(urlSearch);
-  const [searchCategoryId, setSearchCategoryId] = useState(urlCategoryId);
   const [locationInput, setLocationInput] = useState(urlLocation);
   const [minPriceInput, setMinPriceInput] = useState(urlMinPrice);
   const [maxPriceInput, setMaxPriceInput] = useState(urlMaxPrice);
@@ -54,11 +53,10 @@ export function BrowseListingsClient() {
 
   useEffect(() => {
     setSearchInput(urlSearch);
-    setSearchCategoryId(urlCategoryId);
     setLocationInput(urlLocation);
     setMinPriceInput(urlMinPrice);
     setMaxPriceInput(urlMaxPrice);
-  }, [urlSearch, urlCategoryId, urlLocation, urlMinPrice, urlMaxPrice]);
+  }, [urlSearch, urlLocation, urlMinPrice, urlMaxPrice]);
 
   useEffect(() => {
     let active = true;
@@ -141,12 +139,9 @@ export function BrowseListingsClient() {
     };
   }, [urlSearch, urlCategoryId, urlCondition, urlLocation, urlMinPrice, urlMaxPrice, urlSort, urlPage]);
 
-  function handleSearchBarSubmit(event: FormEvent) {
+  function handleSearchSubmit(event: FormEvent) {
     event.preventDefault();
-    updateQuery({
-      search: searchInput.trim() || null,
-      categoryId: searchCategoryId || null,
-    });
+    updateQuery({ search: searchInput.trim() || null });
     setMobileFiltersOpen(false);
   }
 
@@ -167,7 +162,6 @@ export function BrowseListingsClient() {
 
   function handleClearAll() {
     setSearchInput('');
-    setSearchCategoryId('');
     setLocationInput('');
     setMinPriceInput('');
     setMaxPriceInput('');
@@ -195,71 +189,43 @@ export function BrowseListingsClient() {
         <h3 className="mb-3 border-b border-border pb-2 text-xs font-semibold uppercase tracking-widest text-ink">
           Categories
         </h3>
-        <ul className="space-y-1.5 text-sm">
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                updateQuery({ categoryId: null });
+        <div className="space-y-2.5">
+          <select
+            aria-label="Filter by main category"
+            value={activeParentId}
+            onChange={(e) => {
+              updateQuery({ categoryId: e.target.value || null });
+              setMobileFiltersOpen(false);
+            }}
+            className="h-10 w-full rounded-[2px] border border-border bg-surface px-3 text-xs text-ink outline-none focus:border-brand"
+          >
+            <option value="">All Categories</option>
+            {mainCategories.map((category) => (
+              <option key={category._id} value={category._id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+
+          {activeSubcategories.length > 0 && (
+            <select
+              aria-label="Filter by subcategory"
+              value={urlCategoryId === activeParentId ? '' : urlCategoryId}
+              onChange={(e) => {
+                updateQuery({ categoryId: e.target.value || activeParentId });
                 setMobileFiltersOpen(false);
               }}
-              className={cn(
-                'w-full py-1 text-left transition-colors',
-                !urlCategoryId ? 'font-medium text-brand' : 'text-muted hover:text-brand',
-              )}
+              className="h-10 w-full rounded-[2px] border border-border bg-surface px-3 text-xs text-ink outline-none focus:border-brand"
             >
-              All Categories
-            </button>
-          </li>
-          {mainCategories.map((category) => {
-            const subcats = categories.filter((c) => c.parentId === category._id);
-            const isMainActive = urlCategoryId === category._id;
-            const isExpanded = isMainActive || subcats.some((s) => s._id === urlCategoryId);
-            return (
-              <li key={category._id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    updateQuery({ categoryId: category._id });
-                    setMobileFiltersOpen(false);
-                  }}
-                  className={cn(
-                    'flex w-full items-center justify-between py-1 text-left transition-colors',
-                    isMainActive ? 'font-medium text-brand' : 'text-muted hover:text-brand',
-                  )}
-                >
-                  <span>{category.name}</span>
-                  {subcats.length > 0 && (
-                    <span className="text-[11px] text-muted-light">{subcats.length}</span>
-                  )}
-                </button>
-                {subcats.length > 0 && isExpanded && (
-                  <ul className="ml-3 mt-1 space-y-1 border-l border-border pl-3 text-xs">
-                    {subcats.map((sub) => (
-                      <li key={sub._id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            updateQuery({ categoryId: sub._id });
-                            setMobileFiltersOpen(false);
-                          }}
-                          className={cn(
-                            'w-full py-0.5 text-left transition-colors',
-                            urlCategoryId === sub._id
-                              ? 'font-medium text-brand'
-                              : 'text-muted hover:text-brand',
-                          )}
-                        >
-                          {sub.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+              <option value="">All {activeParentCategory?.name || 'Subcategories'}</option>
+              {activeSubcategories.map((sub) => (
+                <option key={sub._id} value={sub._id}>
+                  {sub.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
       </div>
 
       <div>
@@ -274,7 +240,7 @@ export function BrowseListingsClient() {
               setMobileFiltersOpen(false);
             }}
             className={cn(
-              'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+              'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
               !urlCondition
                 ? 'border-brand bg-brand text-white'
                 : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
@@ -291,7 +257,7 @@ export function BrowseListingsClient() {
                 setMobileFiltersOpen(false);
               }}
               className={cn(
-                'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
+                'rounded-[2px] border px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors',
                 urlCondition === option.value
                   ? 'border-brand bg-brand text-white'
                   : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
@@ -365,31 +331,9 @@ export function BrowseListingsClient() {
 
         <div className="min-w-0 lg:col-span-9">
           <form
-            onSubmit={handleSearchBarSubmit}
-            className="mb-6 flex flex-col gap-2.5 border border-border bg-surface p-3 sm:flex-row sm:items-center"
+            onSubmit={handleSearchSubmit}
+            className="mb-5 flex gap-2 border border-border bg-surface p-2.5"
           >
-            <select
-              aria-label="Select category to search"
-              value={searchCategoryId}
-              onChange={(e) => setSearchCategoryId(e.target.value)}
-              className="h-10 w-full shrink-0 rounded-[2px] border border-border bg-surface px-3 text-xs text-ink outline-none focus:border-brand sm:w-48"
-            >
-              <option value="">All Categories</option>
-              {mainCategories.map((main) => {
-                const subcats = categories.filter((c) => c.parentId === main._id);
-                return (
-                  <optgroup key={main._id} label={main.name}>
-                    <option value={main._id}>All {main.name}</option>
-                    {subcats.map((sub) => (
-                      <option key={sub._id} value={sub._id}>
-                        {sub.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                );
-              })}
-            </select>
-
             <input
               type="search"
               value={searchInput}
@@ -397,82 +341,11 @@ export function BrowseListingsClient() {
               placeholder="Search by product name (e.g. Mobile, Laptop, Pant, Shirt)..."
               className="h-10 min-w-0 flex-1 rounded-[2px] border border-border bg-surface px-3.5 text-xs text-ink outline-none placeholder:text-muted-light focus:border-brand"
             />
-
             <Button type="submit" size="sm" className="h-10 shrink-0 px-5">
               <FontAwesomeIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
               Search
             </Button>
           </form>
-
-          {mainCategories.length > 0 && (
-            <div className="mb-4 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateQuery({ categoryId: null })}
-                  className={cn(
-                    'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
-                    !urlCategoryId
-                      ? 'border-brand bg-brand text-white'
-                      : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                  )}
-                >
-                  All Products
-                </button>
-                {mainCategories.map((category) => {
-                  const isActive =
-                    urlCategoryId === category._id || activeParentId === category._id;
-                  return (
-                    <button
-                      key={category._id}
-                      type="button"
-                      onClick={() => updateQuery({ categoryId: category._id })}
-                      className={cn(
-                        'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
-                        isActive
-                          ? 'border-brand bg-brand text-white'
-                          : 'border-border bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                      )}
-                    >
-                      {category.name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeSubcategories.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-[2px] bg-surface-sand/55 px-3 py-2.5">
-                  <button
-                    type="button"
-                    onClick={() => updateQuery({ categoryId: activeParentId })}
-                    className={cn(
-                      'rounded-full border px-3.5 py-1 text-[11px] font-medium transition-colors',
-                      urlCategoryId === activeParentId
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-border-dark bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                    )}
-                  >
-                    All {activeParentCategory?.name || ''}
-                  </button>
-                  {activeSubcategories.map((sub) => (
-                    <button
-                      key={sub._id}
-                      type="button"
-                      onClick={() => updateQuery({ categoryId: sub._id })}
-                      className={cn(
-                        'rounded-full border px-3.5 py-1 text-[11px] font-medium transition-colors',
-                        urlCategoryId === sub._id
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-border-dark bg-surface text-ink-soft hover:border-brand hover:text-brand',
-                      )}
-                    >
-                      {sub.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-border bg-surface-gray/50 px-4 py-3">
             <div className="flex items-center gap-3">
@@ -593,7 +466,7 @@ export function BrowseListingsClient() {
           <div className="h-full w-80 max-w-[85vw] overflow-y-auto bg-surface p-6">
             <div className="mb-6 flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
-                Optional Filters
+                Filters
               </h2>
               <button
                 type="button"
