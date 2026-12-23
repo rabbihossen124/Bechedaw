@@ -47,7 +47,8 @@ export default function RegisterPage() {
     setErrorMsg('');
 
     const trimmedName = name.trim();
-    const trimmedEmail = email.trim().toLowerCase();
+    const rawEmail = email.trim();
+    const trimmedEmail = rawEmail;
     const trimmedPhone = phone.trim();
     const trimmedAddress = address.trim();
     const trimmedBusinessName = businessName.trim();
@@ -55,6 +56,10 @@ export default function RegisterPage() {
 
     if (trimmedName.length < 2) {
       setErrorMsg('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    if (/[A-Z]/.test(rawEmail)) {
+      setErrorMsg('Please enter your email in lowercase letters only.');
       return;
     }
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {

@@ -99,24 +99,15 @@ function CheckoutContent() {
 
     setSubmitting(true);
     try {
-      let targetOrderId = existingOrder?._id || '';
-
-      if (!targetOrderId) {
-        if (!listing) {
-          throw new Error('Listing information is missing.');
-        }
-        const orderRes = await apiRequest<IOrder>('/orders', {
-          method: 'POST',
-          requireAuth: true,
-          body: JSON.stringify({
-            listingId: listing._id,
+      const requestBody = existingOrder?._id
+        ? { orderId: existingOrder._id }
+        : {
+            listingId: listing?._id,
             shippingAddress: trimmedAddress,
-          }),
-        });
-        if (!orderRes.data?._id) {
-          throw new Error('Could not create order.');
-        }
-        targetOrderId = orderRes.data._id;
+          };
+
+      if (!existingOrder && !listing?._id) {
+        throw new Error('Listing information is missing.');
       }
 
       const paymentRes = await apiRequest<{ url?: string; sessionId: string }>(
@@ -124,7 +115,7 @@ function CheckoutContent() {
         {
           method: 'POST',
           requireAuth: true,
-          body: JSON.stringify({ orderId: targetOrderId }),
+          body: JSON.stringify(requestBody),
         },
       );
 

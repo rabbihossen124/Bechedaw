@@ -34,16 +34,20 @@ function LoginForm() {
     event.preventDefault();
     setErrorMsg('');
 
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !password) {
+    const rawEmail = email.trim();
+    if (!rawEmail || !password) {
       setErrorMsg('Please enter both your email and password.');
+      return;
+    }
+    if (/[A-Z]/.test(rawEmail)) {
+      setErrorMsg('Please enter your email in lowercase letters only.');
       return;
     }
 
     setIsSubmitting(true);
     try {
       const { error } = await signIn.email({
-        email: trimmedEmail,
+        email: rawEmail,
         password,
       });
 

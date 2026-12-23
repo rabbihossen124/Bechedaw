@@ -10,23 +10,29 @@ import { PageBanner } from '@/components/ui/PageBanner';
 function PaymentCancelContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('order_id') || '';
+  const listingId = searchParams.get('listingId') || '';
+  const retryHref = orderId
+    ? `/checkout?orderId=${orderId}`
+    : listingId
+      ? `/checkout?listingId=${listingId}`
+      : '';
 
   return (
     <div className="border border-border bg-surface p-8 text-center sm:p-12">
       <FontAwesomeIcon icon={faCircleXmark} className="h-12 w-12 text-brand" />
       <h2 className="mt-4 text-2xl font-medium text-ink">Payment Cancelled</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-        No charges were made. You can retry completing your payment anytime while the order stays
-        pending.
+        No charges were made and no order was placed. You can return to checkout anytime to
+        complete your purchase.
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        {orderId && (
+        {retryHref && (
           <Link
-            href={`/checkout?orderId=${orderId}`}
+            href={retryHref}
             className="inline-flex items-center justify-center rounded-[2px] bg-brand px-7 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-hover"
           >
-            Retry Payment
+            Retry Checkout
           </Link>
         )}
         <Link

@@ -187,9 +187,9 @@ export function Navbar() {
             ) : user ? (
               <div className="flex items-center gap-3">
                 <Link
-                  href="/dashboard/user"
+                  href="/wishlist"
                   aria-label="Wishlist"
-                  className="hidden text-ink transition-colors hover:text-brand sm:inline-flex"
+                  className="text-ink transition-colors hover:text-brand"
                 >
                   <FontAwesomeIcon icon={faHeart} className="h-4 w-4" />
                 </Link>
