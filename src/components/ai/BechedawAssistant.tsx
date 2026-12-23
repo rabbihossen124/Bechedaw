@@ -228,7 +228,22 @@ export function BechedawAssistant() {
       setMessages((prev) => [...prev, assistantMsg]);
 
       if (action?.type === 'navigate' && action.path) {
-        router.push(action.path);
+        const cleanPath = action.path.split('?')[0].split('#')[0];
+        const isSafePublic =
+          cleanPath === '/' ||
+          cleanPath === '/listings' ||
+          cleanPath === '/categories' ||
+          cleanPath === '/wishlist' ||
+          cleanPath === '/about' ||
+          cleanPath === '/contact' ||
+          cleanPath === '/become-seller' ||
+          cleanPath === '/checkout' ||
+          /^\/listings\/[a-f0-9]{24}$/i.test(cleanPath) ||
+          /^\/categories\/[a-f0-9]{24}$/i.test(cleanPath);
+
+        if (isSafePublic) {
+          router.push(action.path);
+        }
       }
     } catch (err) {
       setMessages((prev) => [
