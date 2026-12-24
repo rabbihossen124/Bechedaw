@@ -93,7 +93,7 @@ function LoginForm() {
       </div>
 
       {errorMsg && (
-        <div className="mb-5 border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300">
+        <div className="mb-5 border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
           {errorMsg}
         </div>
       )}

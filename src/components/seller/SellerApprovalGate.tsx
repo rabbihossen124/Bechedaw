@@ -60,9 +60,7 @@ export function SellerApprovalGate({ children }: SellerApprovalGateProps) {
     <div className="mx-auto max-w-2xl border border-border bg-surface p-8 text-center sm:p-10">
       <div
         className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
-          isRejected
-            ? 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300'
-            : 'bg-brand-soft text-brand'
+          isRejected ? 'bg-red-50 text-red-600' : 'bg-brand-soft text-brand'
         }`}
       >
         <FontAwesomeIcon

@@ -407,7 +407,7 @@ export function BechedawAssistant() {
                         msg.role === 'user'
                           ? 'bg-brand text-white'
                           : msg.isError
-                            ? 'border border-red-200 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300'
+                            ? 'border border-red-200 bg-red-50 text-red-700'
                             : 'border border-border bg-surface text-ink',
                       )}
                     >

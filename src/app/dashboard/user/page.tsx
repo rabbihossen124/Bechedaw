@@ -243,7 +243,7 @@ export default function UserDashboardOverviewPage() {
                     </thead>
                     <tbody className="divide-y divide-border">
                       {data.recentOrders.map((order) => (
-                        <tr key={order._id}>
+                        <tr key={order._id} className="transition-colors hover:bg-surface-gray/60">
                           <td className="py-3 pr-4">
                             <div className="flex items-center gap-3">
                               {order.listing?.images?.[0] ? (
