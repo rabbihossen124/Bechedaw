@@ -314,9 +314,8 @@ export function AssistantIntroOverlay({
         <canvas ref={canvasRef} className="block rounded-full" />
 
         <div
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-700 ${
-            showPortrait ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
-          }`}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-700 ${showPortrait ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
+            }`}
         >
           <div className="relative rounded-full p-1.5 ring-2 ring-brand shadow-[0_0_55px_rgba(226,122,49,0.55)]">
             <img
@@ -330,16 +329,14 @@ export function AssistantIntroOverlay({
 
       <div className="mt-4 text-center">
         <p
-          className={`text-xs font-medium uppercase tracking-[0.28em] text-brand transition-opacity duration-500 ${
-            showPortrait ? 'opacity-100' : 'opacity-80'
-          }`}
+          className={`text-xs font-medium uppercase tracking-[0.28em] text-brand transition-opacity duration-500 ${showPortrait ? 'opacity-100' : 'opacity-80'
+            }`}
         >
           Bechedaw Assistant
         </p>
         <h2
-          className={`mt-1.5 text-lg font-medium tracking-wide text-white transition-all duration-500 sm:text-xl ${
-            showPortrait ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-75'
-          }`}
+          className={`mt-1.5 text-lg font-medium tracking-wide text-white transition-all duration-500 sm:text-xl ${showPortrait ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-75'
+            }`}
         >
           Welcome to Bechedaw.com
         </h2>

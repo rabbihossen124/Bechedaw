@@ -27,8 +27,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ProtectedRoute, type SessionUser } from '@/components/auth/ProtectedRoute';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { LogoutButton } from '@/components/ui/LogoutButton';
 import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
@@ -172,7 +170,7 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
         </ul>
       </nav>
 
-      <div className="border-t border-border p-3 space-y-2">
+      <div className="space-y-1 border-t border-border p-3">
         <Link
           href="/"
           className="flex items-center gap-3 rounded-[2px] px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-ink-soft transition-colors hover:bg-surface-gray hover:text-brand"
@@ -180,9 +178,17 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
           <FontAwesomeIcon icon={faGlobe} className="h-3.5 w-4 shrink-0 text-muted" />
           Back to Site
         </Link>
-        <div className="px-3 pt-1">
-          <LogoutButton onClick={handleLogout} />
-        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-[2px] px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-ink-soft transition-colors hover:bg-surface-gray hover:text-brand"
+        >
+          <FontAwesomeIcon
+            icon={faArrowRightFromBracket}
+            className="h-3.5 w-4 shrink-0 text-muted"
+          />
+          Logout
+        </button>
       </div>
     </div>
   );
@@ -226,7 +232,6 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
             </div>
 
             <div className="flex shrink-0 items-center gap-3">
-              <ThemeToggle />
               {avatarSrc ? (
                 <img
                   src={avatarSrc}

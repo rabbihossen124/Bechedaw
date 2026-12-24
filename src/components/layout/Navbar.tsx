@@ -17,7 +17,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { NAV_LINKS, SITE_CONFIG } from '@/constants/site';
 import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -187,8 +186,6 @@ export function Navbar() {
               <div className="h-8 w-20 animate-pulse bg-surface-gray" />
             ) : user ? (
               <div className="flex items-center gap-2.5 sm:gap-3">
-                <ThemeToggle />
-
                 <Link
                   href="/wishlist"
                   aria-label="Wishlist"
@@ -288,7 +285,6 @@ export function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
-                <ThemeToggle />
                 <div className="hidden items-center gap-2.5 sm:flex">
                   <Link
                     href="/login"
