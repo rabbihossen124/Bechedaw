@@ -18,7 +18,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { LogoutButton } from '@/components/ui/LogoutButton';
 import { NAV_LINKS, SITE_CONFIG } from '@/constants/site';
 import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -286,10 +285,6 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-
-                <div className="hidden sm:block">
-                  <LogoutButton onClick={handleLogout} />
-                </div>
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
@@ -369,12 +364,7 @@ export function Navbar() {
               })}
             </nav>
 
-            {user ? (
-              <div className="flex items-center justify-between border-t border-border pt-3 sm:hidden">
-                <span className="text-xs font-medium text-muted">Account</span>
-                <LogoutButton onClick={handleLogout} />
-              </div>
-            ) : (
+            {!user && (
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <Link
                   href="/login"

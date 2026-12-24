@@ -26,11 +26,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} dark`} suppressHydrationWarning>
       <body className="min-h-screen bg-surface font-sans text-ink antialiased">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('bechedaw_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('bechedaw_theme')==='light'){document.documentElement.classList.remove('dark');}}catch(e){}})();`,
           }}
         />
         <SiteChrome>{children}</SiteChrome>
