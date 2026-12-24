@@ -17,6 +17,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { LogoutButton } from '@/components/ui/LogoutButton';
 import { NAV_LINKS, SITE_CONFIG } from '@/constants/site';
 import { clearCachedAuthToken } from '@/lib/api';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -185,7 +187,9 @@ export function Navbar() {
             {isPending && !user ? (
               <div className="h-8 w-20 animate-pulse bg-surface-gray" />
             ) : user ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <ThemeToggle />
+
                 <Link
                   href="/wishlist"
                   aria-label="Wishlist"
@@ -282,21 +286,28 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
+
+                <div className="hidden sm:block">
+                  <LogoutButton onClick={handleLogout} />
+                </div>
               </div>
             ) : (
-              <div className="hidden items-center gap-2.5 sm:flex">
-                <Link
-                  href="/login"
-                  className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:text-brand"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="rounded-[2px] bg-brand px-4 py-2 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-hover"
-                >
-                  Register
-                </Link>
+              <div className="flex items-center gap-2.5">
+                <ThemeToggle />
+                <div className="hidden items-center gap-2.5 sm:flex">
+                  <Link
+                    href="/login"
+                    className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-ink transition-colors hover:text-brand"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="rounded-[2px] bg-brand px-4 py-2 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-brand-hover"
+                  >
+                    Register
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -358,7 +369,12 @@ export function Navbar() {
               })}
             </nav>
 
-            {!user && (
+            {user ? (
+              <div className="flex items-center justify-between border-t border-border pt-3 sm:hidden">
+                <span className="text-xs font-medium text-muted">Account</span>
+                <LogoutButton onClick={handleLogout} />
+              </div>
+            ) : (
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <Link
                   href="/login"

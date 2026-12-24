@@ -26,15 +26,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-surface font-sans text-ink antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('bechedaw_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
         <SiteChrome>{children}</SiteChrome>
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
               borderRadius: '2px',
-              border: '1px solid #e5e5e5',
+              border: '1px solid var(--color-border)',
+              background: 'var(--color-surface)',
+              color: 'var(--color-ink)',
               fontSize: '14px',
             },
           }}
