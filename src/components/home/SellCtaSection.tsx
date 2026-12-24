@@ -32,7 +32,7 @@ export function SellCtaSection() {
           </Link>
           <Link
             href="/listings"
-            className="inline-flex items-center justify-center rounded-[2px] border border-ink px-8 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white"
+            className="inline-flex items-center justify-center rounded-[2px] border border-ink px-8 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-surface"
           >
             Browse Marketplace
           </Link>

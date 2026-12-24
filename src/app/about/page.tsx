@@ -6,6 +6,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
+import { AboutBannerMedia } from '@/components/about/AboutBannerMedia';
 import { Testimonials } from '@/components/home/Testimonials';
 import { PageBanner } from '@/components/ui/PageBanner';
 
@@ -50,13 +51,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] w-full overflow-hidden border border-border bg-surface-sand">
-              <img
-                src="/images/hero-banner.jpg"
-                alt="Minimalist pre-owned living room"
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <AboutBannerMedia />
           </div>
 
           <div className="lg:col-span-6">

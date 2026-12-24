@@ -303,7 +303,7 @@ export function BechedawAssistant() {
                 : 'h-[min(480px,68dvh)] sm:h-[min(500px,75dvh)] sm:w-[370px]',
             )}
           >
-            <header className="flex items-center justify-between gap-2 border-b border-border bg-ink px-3.5 py-2.5 text-white">
+            <header className="flex items-center justify-between gap-2 border-b border-border bg-surface-dark px-3.5 py-2.5 text-white">
               <div className="flex min-w-0 items-center gap-2.5">
                 <img
                   src={AVATAR_SRC}
@@ -407,7 +407,7 @@ export function BechedawAssistant() {
                         msg.role === 'user'
                           ? 'bg-brand text-white'
                           : msg.isError
-                            ? 'border border-red-200 bg-red-50 text-red-700'
+                            ? 'border border-red-200 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300'
                             : 'border border-border bg-surface text-ink',
                       )}
                     >
@@ -504,7 +504,7 @@ export function BechedawAssistant() {
           type="button"
           onClick={handleLauncherClick}
           aria-label={open ? 'Close Bechedaw Assistant' : 'Open Bechedaw Assistant'}
-          className="ml-auto flex items-center gap-2 rounded-full border-2 border-brand bg-ink p-0.5 text-xs font-medium uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.03] sm:py-1 sm:pl-1 sm:pr-4"
+          className="ml-auto flex items-center gap-2 rounded-full border-2 border-brand bg-surface-dark p-0.5 text-xs font-medium uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.03] sm:py-1 sm:pl-1 sm:pr-4"
         >
           <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full">
             <img

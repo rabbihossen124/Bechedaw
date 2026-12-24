@@ -95,7 +95,7 @@ export function HeroSection() {
             </Link>
             <Link
               href="/listings"
-              className="inline-flex w-full items-center justify-center rounded-[2px] border border-ink bg-transparent px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-white sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-[2px] border border-ink bg-transparent px-7 py-3.5 text-xs font-medium uppercase tracking-widest text-ink transition-colors hover:bg-ink hover:text-surface sm:w-auto"
             >
               Explore Listings
             </Link>

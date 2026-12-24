@@ -82,12 +82,6 @@ html.dark {
   background-color: var(--uiverse-af-white);
 }
 
-html.dark .bechedaw-uiverse-logout {
-  --uiverse-night-rider: #f3f3f3;
-  --uiverse-af-white: #242429;
-  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.45);
-}
-
 .bechedaw-uiverse-logout-sign {
   width: 100%;
   transition-duration: 0.3s;

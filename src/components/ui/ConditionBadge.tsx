@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import type { ListingCondition } from '@/types';
 
 const CONDITION_STYLES: Record<ListingCondition, string> = {
-  new: 'bg-ink text-white',
+  new: 'bg-ink text-surface',
   'like-new': 'bg-brand text-white',
   used: 'bg-surface-gray text-ink-soft border border-border',
   refurbished: 'bg-brand-soft text-brand border border-brand/25',
