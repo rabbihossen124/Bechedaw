@@ -7,6 +7,7 @@ import { apiRequest } from '@/lib/api';
 
 interface SiteSettings {
   heroImage: string;
+  heroImages?: string[];
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
@@ -14,6 +15,7 @@ interface SiteSettings {
 
 const DEFAULT_SETTINGS: SiteSettings = {
   heroImage: '/images/hero-banner.jpg',
+  heroImages: ['/images/hero-banner.jpg'],
   heroEyebrow: 'Verified Community Marketplace',
   heroTitle: 'Quality Pre-Owned Finds, Trusted Locally.',
   heroDescription:
@@ -22,6 +24,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
 
 export function HeroSection() {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -29,12 +32,18 @@ export function HeroSection() {
       try {
         const res = await apiRequest<SiteSettings>('/settings');
         if (active && res.data) {
+          const images =
+            res.data.heroImages && res.data.heroImages.length > 0
+              ? res.data.heroImages
+              : [res.data.heroImage || DEFAULT_SETTINGS.heroImage];
           setSettings({
-            heroImage: res.data.heroImage || DEFAULT_SETTINGS.heroImage,
+            heroImage: images[0],
+            heroImages: images,
             heroEyebrow: res.data.heroEyebrow || DEFAULT_SETTINGS.heroEyebrow,
             heroTitle: res.data.heroTitle || DEFAULT_SETTINGS.heroTitle,
             heroDescription: res.data.heroDescription || DEFAULT_SETTINGS.heroDescription,
           });
+          setActiveSlide(0);
         }
       } catch {
         // Keep default hero banner if settings endpoint fails
@@ -45,6 +54,19 @@ export function HeroSection() {
       active = false;
     };
   }, []);
+
+  const slides =
+    settings.heroImages && settings.heroImages.length > 0
+      ? settings.heroImages
+      : [settings.heroImage || DEFAULT_SETTINGS.heroImage];
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
 
   return (
     <section className="relative overflow-hidden border-b border-border bg-surface-sand">
@@ -87,11 +109,32 @@ export function HeroSection() {
           className="md:col-span-6 lg:col-span-7"
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-sand">
-            <img
-              src={settings.heroImage}
-              alt={settings.heroTitle}
-              className="h-full w-full object-cover"
-            />
+            {slides.map((src, idx) => (
+              <img
+                key={`${src}-${idx}`}
+                src={src}
+                alt={settings.heroTitle}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  idx === activeSlide ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+              />
+            ))}
+
+            {slides.length > 1 && (
+              <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
+                {slides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Show banner ${idx + 1}`}
+                    onClick={() => setActiveSlide(idx)}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === activeSlide ? 'w-6 bg-brand' : 'w-2 bg-white/75 hover:bg-white'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </motion.div>
       </div>

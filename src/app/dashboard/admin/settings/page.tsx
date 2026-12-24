@@ -3,7 +3,6 @@
 import {
   faCamera,
   faImage,
-  faRotateLeft,
   faSpinner,
   faTrash,
 } from '@fortawesome/free-solid-svg-icons';
@@ -20,12 +19,16 @@ import type { IUser } from '@/types';
 
 interface SiteSettings {
   heroImage: string;
+  heroImages?: string[];
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
 }
 
-const DEFAULT_HERO_IMAGE = '/images/hero-banner.jpg';
+interface BannerItem {
+  url: string;
+  file?: File;
+}
 
 export default function AdminSettingsPage() {
   const { data: session } = useSession();
@@ -42,9 +45,7 @@ export default function AdminSettingsPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState('');
 
-  const [heroImage, setHeroImage] = useState(DEFAULT_HERO_IMAGE);
-  const [bannerFile, setBannerFile] = useState<File | null>(null);
-  const [bannerPreview, setBannerPreview] = useState(DEFAULT_HERO_IMAGE);
+  const [bannerItems, setBannerItems] = useState<BannerItem[]>([]);
   const [heroEyebrow, setHeroEyebrow] = useState('');
   const [heroTitle, setHeroTitle] = useState('');
   const [heroDescription, setHeroDescription] = useState('');
@@ -78,9 +79,13 @@ export default function AdminSettingsPage() {
         }
 
         if (active && settingsRes.data) {
-          const img = settingsRes.data.heroImage || DEFAULT_HERO_IMAGE;
-          setHeroImage(img);
-          setBannerPreview(img);
+          const images =
+            settingsRes.data.heroImages && settingsRes.data.heroImages.length > 0
+              ? settingsRes.data.heroImages
+              : settingsRes.data.heroImage
+                ? [settingsRes.data.heroImage]
+                : [];
+          setBannerItems(images.map((url) => ({ url })));
           setHeroEyebrow(settingsRes.data.heroEyebrow || '');
           setHeroTitle(settingsRes.data.heroTitle || '');
           setHeroDescription(settingsRes.data.heroDescription || '');
@@ -114,25 +119,41 @@ export default function AdminSettingsPage() {
     setProfileImage('');
   }
 
-  function handleBannerFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select a valid image file.');
+  function handleBannerFilesChange(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (files.length === 0) return;
+
+    const remaining = 6 - bannerItems.length;
+    if (remaining <= 0) {
+      toast.error('You can use up to 6 banner images.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Banner image must be 5 MB or smaller.');
-      return;
+
+    const added: BannerItem[] = [];
+    for (const file of files.slice(0, remaining)) {
+      if (!file.type.startsWith('image/')) {
+        toast.error(`${file.name} is not a valid image file.`);
+        continue;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(`${file.name} exceeds 5 MB limit.`);
+        continue;
+      }
+      added.push({ file, url: URL.createObjectURL(file) });
     }
-    setBannerFile(file);
-    setBannerPreview(URL.createObjectURL(file));
+
+    if (added.length > 0) {
+      setBannerItems((prev) => [...prev, ...added]);
+    }
   }
 
-  function handleResetDefaultBanner() {
-    setBannerFile(null);
-    setHeroImage(DEFAULT_HERO_IMAGE);
-    setBannerPreview(DEFAULT_HERO_IMAGE);
+  function handleRemoveBannerItem(index: number) {
+    setBannerItems((prev) => {
+      const target = prev[index];
+      if (target?.file) URL.revokeObjectURL(target.url);
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -176,6 +197,10 @@ export default function AdminSettingsPage() {
 
   async function handleBannerSubmit(event: FormEvent) {
     event.preventDefault();
+    if (bannerItems.length === 0) {
+      toast.error('Please keep or upload at least 1 banner image.');
+      return;
+    }
     if (heroTitle.trim().length < 3) {
       toast.error('Banner heading must be at least 3 characters.');
       return;
@@ -183,16 +208,18 @@ export default function AdminSettingsPage() {
 
     setSavingBanner(true);
     try {
-      let nextBannerUrl = heroImage;
-      if (bannerFile) {
-        nextBannerUrl = await uploadImageToImgBB(bannerFile);
-      }
+      const finalUrls = await Promise.all(
+        bannerItems.map((item) =>
+          item.file ? uploadImageToImgBB(item.file) : Promise.resolve(item.url),
+        ),
+      );
 
       const res = await apiRequest<SiteSettings>('/settings', {
         method: 'PATCH',
         requireAuth: true,
         body: JSON.stringify({
-          heroImage: nextBannerUrl,
+          heroImages: finalUrls,
+          heroImage: finalUrls[0],
           heroEyebrow: heroEyebrow.trim(),
           heroTitle: heroTitle.trim(),
           heroDescription: heroDescription.trim(),
@@ -200,9 +227,14 @@ export default function AdminSettingsPage() {
       });
 
       if (res.data) {
-        setHeroImage(res.data.heroImage);
-        setBannerPreview(res.data.heroImage);
-        setBannerFile(null);
+        const savedImages =
+          res.data.heroImages && res.data.heroImages.length > 0
+            ? res.data.heroImages
+            : [res.data.heroImage];
+        bannerItems.forEach((item) => {
+          if (item.file) URL.revokeObjectURL(item.url);
+        });
+        setBannerItems(savedImages.map((url) => ({ url })));
       }
 
       toast.success('Homepage banner updated live!');
@@ -232,35 +264,58 @@ export default function AdminSettingsPage() {
           ) : (
             <form onSubmit={handleBannerSubmit} className="mt-6 space-y-5">
               <div className="space-y-3 border border-border bg-surface-gray/40 p-4">
-                <div className="aspect-[16/9] max-h-60 w-full overflow-hidden border border-border bg-surface-sand">
-                  <img
-                    src={bannerPreview || DEFAULT_HERO_IMAGE}
-                    alt="Homepage banner preview"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-medium uppercase tracking-wider text-ink">
+                    Banner Images ({bannerItems.length} / 6)
+                  </p>
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-border-dark bg-surface px-3.5 py-2 text-[11px] font-medium uppercase tracking-wider text-ink hover:border-brand hover:text-brand">
                     <FontAwesomeIcon icon={faImage} className="h-3.5 w-3.5" />
-                    Upload Banner Photo
+                    Add Banner Photos
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={handleBannerFileChange}
+                      multiple
+                      onChange={handleBannerFilesChange}
                       className="sr-only"
                     />
                   </label>
-                  <button
-                    type="button"
-                    onClick={handleResetDefaultBanner}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-muted hover:text-brand"
-                  >
-                    <FontAwesomeIcon icon={faRotateLeft} className="h-3 w-3" />
-                    Reset Default
-                  </button>
                 </div>
+
+                {bannerItems.length === 0 ? (
+                  <div className="flex h-32 items-center justify-center border border-dashed border-border-dark bg-surface text-xs text-muted">
+                    Upload 1 or more landscape banner photos (max 5 MB each).
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {bannerItems.map((item, idx) => (
+                      <div
+                        key={`${item.url}-${idx}`}
+                        className="relative aspect-[16/10] overflow-hidden border border-border bg-surface-sand"
+                      >
+                        <img
+                          src={item.url}
+                          alt={`Banner ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute left-2 top-2 bg-ink/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
+                          #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Remove banner ${idx + 1}`}
+                          onClick={() => handleRemoveBannerItem(idx)}
+                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-black/70 text-white hover:bg-red-600"
+                        >
+                          <FontAwesomeIcon icon={faTrash} className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <p className="text-[11px] text-muted">
-                  Choose a wide landscape image from your PC or phone gallery (max 5 MB).
+                  Use 1 image for a static banner, or add 2+ images to smoothly slide them on the
+                  homepage.
                 </p>
               </div>
 
