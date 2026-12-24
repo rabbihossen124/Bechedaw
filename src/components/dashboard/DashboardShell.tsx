@@ -152,15 +152,18 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
                 <Link
                   href={item.href}
                   className={cn(
-                    'flex items-center gap-3 rounded-[2px] px-3 py-2.5 text-xs font-medium uppercase tracking-wider transition-colors',
+                    'flex items-center gap-3 rounded-[2px] border-l-2 px-3 py-2.5 text-xs font-medium uppercase tracking-wider transition-all duration-200',
                     active
-                      ? 'bg-brand text-white'
-                      : 'text-ink-soft hover:bg-surface-gray hover:text-brand',
+                      ? 'border-brand bg-brand/10 text-brand'
+                      : 'border-transparent text-ink-soft hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand',
                   )}
                 >
                   <FontAwesomeIcon
                     icon={item.icon}
-                    className={cn('h-3.5 w-4 shrink-0', active ? 'text-white' : 'text-muted')}
+                    className={cn(
+                      'h-3.5 w-4 shrink-0 transition-colors',
+                      active ? 'text-brand' : 'text-muted',
+                    )}
                   />
                   <span className="truncate">{item.label}</span>
                 </Link>
